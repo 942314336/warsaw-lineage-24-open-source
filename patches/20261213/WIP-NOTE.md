@@ -26,6 +26,8 @@ vendor 树（5 文件，+134/−9，`vendor-working.diff`）：
 
 `libvega_common.so`、`libvega_common_ecd.so`（各 23 MB）、`com.mi.node.fd.so`（964 KB）、`facefocus_models/`（4.8 MB，3 个 Vega 人脸模型）。路径为 vendor 树内 `proprietary/` 相对路径；应用时先按 `proprietary-files.txt` diff 核对清单。
 
+**已知可疑点（A 实测）**：`libvega_common_ecd.so` 与 `libvega_common.so` 哈希完全相同（`e26e9387…`），是逐字节副本。原厂固件里这两个库大概率内容不同——这更像 WIP 阶段复制错了文件，不是最终态。用这批 blob 前先从 HyperOS 固件重新提取核对。
+
 ## 怎么用
 
 ```bash
