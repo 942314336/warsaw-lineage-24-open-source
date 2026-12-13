@@ -1,0 +1,5 @@
+boot/gki-no-kunit/Image.orig-df170
+proprietary/odm/etc/camera/facefocus_models/
+proprietary/odm/lib64/camera/components/com.mi.node.fd.so
+proprietary/odm/lib64/libvega_common.so
+proprietary/odm/lib64/libvega_common_ecd.so

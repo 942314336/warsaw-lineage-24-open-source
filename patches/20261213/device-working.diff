@@ -1,0 +1,1083 @@
+diff --git a/configs/boot/vendor-bootconfig.txt b/configs/boot/vendor-bootconfig.txt
+index 0f432c8..6227627 100644
+--- a/configs/boot/vendor-bootconfig.txt
++++ b/configs/boot/vendor-bootconfig.txt
+@@ -4,3 +4,4 @@ androidboot.usbcontroller=a600000.dwc3
+ androidboot.load_modules_parallel=true
+ androidboot.hypervisor.protected_vm.supported=true
+ androidboot.vendor.qspa=true
++androidboot.product.vendor.sku=sun
+diff --git a/configs/camera/camera.mk b/configs/camera/camera.mk
+index 8098569..3d6ff14 100644
+--- a/configs/camera/camera.mk
++++ b/configs/camera/camera.mk
+@@ -2,12 +2,20 @@ PRODUCT_COPY_FILES += \
+     $(DEVICE_PATH)/configs/camera/task_profiles.json:$(TARGET_COPY_OUT_VENDOR)/etc/task_profiles.json
+ 
+ PRODUCT_PACKAGES += \
+-    MiuiCamera \
+     miui-cameraopt \
+     CameraMind \
+     libcameramind \
+     libmisight_jni
+ 
++# [P2] MiuiCamera dropped: its PRODUCT_PACKAGES source line (added by the
++# extracted vendor blob list vendor/xiaomi/warsaw/warsaw-vendor.mk) was removed
++# there. MiuiCamera is a priv-app that needs MIUI services and is unusable on
++# Lineage. The camera app is Aperture, which Lineage's default config
++# (vendor/lineage common_mobile_full) already ships; it declares
++# overrides:["Camera2"], so no camera-app entry is needed in this list.
++# miui-cameraopt/CameraMind stack kept: the OEM camera HAL still expects its
++# properties/services; only the unusable client app was removed.
++
+ # Both camera applications load miui-cameraopt through their shared-library
+ # declarations and its permissions XML.
+ PRODUCT_COPY_FILES += \
+diff --git a/extract/module-rules.json b/extract/module-rules.json
+index 14fa569..268eea1 100644
+--- a/extract/module-rules.json
++++ b/extract/module-rules.json
+@@ -30425,6 +30425,117 @@
+         },
+         "stl": "none"
+       }
++    },
++    {
++      "type": "cc_prebuilt_library_shared",
++      "properties": {
++        "stl": "none",
++        "enabled": {
++          "__bp_expr__": "select(soong_config_variable(\"warsaw_stock_abi\",\"enabled\"),{\"true\":true,default:false,})"
++        },
++        "name": "com.mi.node.fd",
++        "source_module_name": "com.mi.node.fd",
++        "owner": "xiaomi",
++        "strip": {
++          "none": true
++        },
++        "target": {
++          "android_arm64": {
++            "srcs": [
++              "proprietary/odm/lib64/camera/components/com.mi.node.fd.so"
++            ],
++            "shared_libs": [
++              "libcom.qti.chinodeutils",
++              "libcamxcommonutils",
++              "libcamxcoreutils",
++              "libcamxsettingsmanager",
++              "libchilog",
++              "libvega_common",
++              "libcameraopt",
++              "libmicamGlobalPool",
++              "libsimulation",
++              "libcutils",
++              "libutils",
++              "libz",
++              "libc++",
++              "liblog",
++              "libsync",
++              "libc",
++              "libm",
++              "libdl"
++            ]
++          }
++        },
++        "compile_multilib": "64",
++        "prefer": true,
++        "device_specific": true,
++        "relative_install_path": "camera/components"
++      }
++    },
++    {
++      "type": "cc_prebuilt_library_shared",
++      "properties": {
++        "stl": "none",
++        "enabled": {
++          "__bp_expr__": "select(soong_config_variable(\"warsaw_stock_abi\",\"enabled\"),{\"true\":true,default:false,})"
++        },
++        "name": "libvega_common",
++        "source_module_name": "libvega_common",
++        "owner": "xiaomi",
++        "strip": {
++          "none": true
++        },
++        "target": {
++          "android_arm64": {
++            "srcs": [
++              "proprietary/odm/lib64/libvega_common.so"
++            ],
++            "shared_libs": [
++              "libc++_shared",
++              "libc",
++              "libm",
++              "libdl",
++              "liblog"
++            ]
++          }
++        },
++        "compile_multilib": "64",
++        "prefer": true,
++        "device_specific": true
++      }
++    },
++    {
++      "type": "cc_prebuilt_library_shared",
++      "properties": {
++        "stl": "none",
++        "enabled": {
++          "__bp_expr__": "select(soong_config_variable(\"warsaw_stock_abi\",\"enabled\"),{\"true\":true,default:false,})"
++        },
++        "name": "libvega_common_ecd",
++        "source_module_name": "libvega_common_ecd",
++        "owner": "xiaomi",
++        "strip": {
++          "none": true
++        },
++        "target": {
++          "android_arm64": {
++            "srcs": [
++              "proprietary/odm/lib64/libvega_common_ecd.so"
++            ],
++            "shared_libs": [
++              "libc++_shared",
++              "libc",
++              "libm",
++              "libdl",
++              "liblog"
++            ]
++          }
++        },
++        "compile_multilib": "64",
++        "prefer": true,
++        "device_specific": true,
++        "check_elf_files": false
++      }
+     }
+   ],
+   "output_sha256": "664cfae7c410baf03bf0b249c06244a48ff251d736b8a714054fe360c6b22da2"
+diff --git a/extract/proprietary.sha256 b/extract/proprietary.sha256
+index 971abb9..4971e10 100644
+--- a/extract/proprietary.sha256
++++ b/extract/proprietary.sha256
+@@ -177,7 +177,7 @@ d788280409fcb6c481f25c0252aa5df7f7d1b989375b6d3faf19dba5c392fcb0  odm/etc/camera
+ b653516da38a9bfb6563fb7c19d5dda073c302e3f0bd811d0c7416c8b5f0e3f2  odm/etc/camera/cameraopt_perf.json
+ 92f41f72d2f2bc40d1815a61f23d11c7aeae1d522da34a2989fa9e33925eb82f  odm/etc/camera/cameraopt_reclaim.json
+ 05670530adb72a15118457e2b33b20cae84f9361e0499c7771d8c6c828025204  odm/etc/camera/camerascene.json
+-15740a3b271c573c12cf274d1f2c5b7ee7d00ba9a6665d503453336e6ce6bc60  odm/etc/camera/camxoverridesettings.txt
++cdd54c6232e96acd4c5a63b14705298c2b4f08a0c739d1680bac8fc073770a78  odm/etc/camera/camxoverridesettings.txt
+ a69d2939eff80951a6fb77d1c951e12aeddefde498a96687aa1a264981c3a8fe  odm/etc/camera/com.xiaomi.dcal.w_07.u_01.golden
+ 816beb3889a71c993780af42edb096109cf901a33e813b8f8e2cddbaa81f3e20  odm/etc/camera/com.xiaomi.dcal.w_07.u_01_y.golden
+ 8cda76c2ddcd833435f644a221f8e01966e38685c3ad77f7bcaf6f983593af03  odm/etc/camera/dualcam_bokeh_params_pro.json
+@@ -195,6 +195,9 @@ c28ea3e9b5acf09fd7c28cf2a1aa91b20abe183cf8e0b9825ed27035f50fd2aa  odm/etc/camera
+ 829cf28242adc638cfb88894e751beacf2bec9a87109d061f1241af7d2daa47c  odm/etc/camera/dualcam_predepth_params_pro.json
+ 0c070fdf1d9ecdf70c0c3ce0086440da0d910649b21256bd33101f921d4217eb  odm/etc/camera/eclipse.bin
+ a43a6d1e4872853dc568f557abd7b54c96054d86f08b688c84fc631b6038ac8f  odm/etc/camera/enhance_motiontuning.xml
++44c93f73e199a0c9f552444cf536f40bf7d96c5be95688bb63bb79260317b28d  odm/etc/camera/facefocus_models/Vega_Attribute_Face_RGB_qnn2.24.15_int8_3.2.6_arm64.model
++811057fdd67175f43f9a01de9220da4dca2d02bb98c98817e289daa6d5e23cbe  odm/etc/camera/facefocus_models/Vega_Detect.model
++32690fbd777de6c2a5c21762e8c99b43673159896828c1d3b6b2a0f69d16dd6f  odm/etc/camera/facefocus_models/Vega_Detect_Sculpture.model
+ 099fd97e61aa9010876f9eefb3f63f07c841cd650605c414dfef21c6b438102e  odm/etc/camera/facesr.minn
+ 3870c81d948e5a8832b3750c9ac0e5a99a955a81f0695ed8c47cd66e47e9f887  odm/etc/camera/fd.minn
+ c2bac6460fee495ad49cca4f3ee45d4099f96e134a52e2e4dc62c741a9c3f0f6  odm/etc/camera/fs_detect_1st.dlc
+@@ -2545,6 +2548,7 @@ dda1b3d58641c01a485a11c373450dcd5bb9700d3746616f4d5c28e3af5ce3a0  odm/lib64/came
+ a025b0929dd18ef03797a0c89407b433f1918eda5788cf95b1503ad4572a3cdc  odm/lib64/camera/com.qti.tuned.yanan_sunny_ov20b40_front_i.bin
+ 78c2125a429febb1e8738df9fa9c112bb41d12b6bc84025773b581bfed8b7d64  odm/lib64/camera/components/com.arcsoft.node.videobokeh.so
+ 134bcd7431727a0c0cf8589a18b391a27f08f9928c7e75bf943309eba6661de9  odm/lib64/camera/components/com.mi.node.aiasd.so
++d0003e8af3e5c71f50a226d4a80f0a3ac30a79b415ea69578a03b283a1c8bb4f  odm/lib64/camera/components/com.mi.node.fd.so
+ b3e9098c6c0f980b53081098400512ee33346d1d6e80db823014f7f9280984f9  odm/lib64/camera/components/com.mi.node.miaihighlight.so
+ 266cf425f48dbe5d15c0af602d8db0d2795b28db73bb610a4dcc97ff5399a8fe  odm/lib64/camera/components/com.mi.node.mimovie.so
+ 9e5a47e584ad1ff127311018e9bba3f93226e92fdb55b53cad1203ecb2165f70  odm/lib64/camera/components/com.mi.node.mioisverify.so
+@@ -2728,7 +2732,7 @@ b5d3c1edb8ef93b8959035ac328dabc7d4f0a535a085c1cdc9cc7c8cf4cdcc04  odm/lib64/camx
+ 351ba18531d13b7e1b52186ca44881c20fbc8222564f663909d0cebeb6ca7ddc  odm/lib64/camx.provider-impl.so
+ 800021f543cbf73d21a7e092cd10aff0ecd09168fc2632b0ed92b19076e1376d  odm/lib64/com.qti.camx.chiiqutils.so
+ b641df833d91a4a4c7a21ab60bc9574007b443563ebfe460870c0b98505b96b7  odm/lib64/com.qti.chifeaturecompatibility.so
+-ad3d182f7ea15a032340013a51159badf6bed35343a53fa52b9062df00075535  odm/lib64/com.qti.chiusecaseselector.so
++cad3cc81dc37881f1f7c13b59df31630ae96c782fcf10291c40e1e24a0f1b083  odm/lib64/com.qti.chiusecaseselector.so
+ 2c9643cf6d39c90a4dcbc66365245354c5504ecd10b59a2ea7d373bf7f2cef9c  odm/lib64/com.qti.feature2.afbrckt.so
+ 7a4a5739e6767228bfcea14a0ca9bf8c56ad09c15bf10ff10076ef725d28c9e8  odm/lib64/com.qti.feature2.anchorsync.so
+ 781a848a40a128097846e22d3d01d43c138ed3c5d5200aacaba56e4956234b95  odm/lib64/com.qti.feature2.demux.so
+@@ -3036,6 +3040,8 @@ cdf39cfe7e325098c5098b64a6e87967069cf5811ac9bbc4b602ecb21085ec2b  odm/lib64/libt
+ 1ef30b8ae9c68005435d5cf04ae254e9b4c7c0f853a47367b93e2b70056e5f29  odm/lib64/libtouchreport_hal.so
+ 7d61be7c96a78e153c9e17be5d33db58fa490949c7026173634642172b67a7e1  odm/lib64/libtouchreport_sensor.so
+ b3704f60f1c504358b0481421259e04e738bea3e95c3650f5a4139ec6423e6fc  odm/lib64/libtruetone.so
++e26e93870439baf775009e54257e1810dd86f058221d637f7130b95bbaa95f54  odm/lib64/libvega_common.so
++e26e93870439baf775009e54257e1810dd86f058221d637f7130b95bbaa95f54  odm/lib64/libvega_common_ecd.so
+ 3226dbd760a2b1ac1e1eabffb7120d472c1212794199d0b2faee543f29623104  odm/lib64/libvideoml.so
+ 96104c096ea807e168f23569c5138012b967f3f8903d22bdf6c09b15997ed438  odm/lib64/libvideomode.so
+ 82246b122f6e2c440e482a93dc825e8e2cbe5a02914889277cd1ba5119440abf  odm/lib64/libvsim.so
+diff --git a/extract/retired-camera-inputs.json b/extract/retired-camera-inputs.json
+index c404993..a89dda7 100644
+--- a/extract/retired-camera-inputs.json
++++ b/extract/retired-camera-inputs.json
+@@ -3,17 +3,12 @@
+   "reason": "Vega/SenseTime feature retirement; these files must not remain in a prepared Warsaw input tree.",
+   "paths": [
+     "odm/etc/camera/SensePR_scene_configs.json",
+-    "odm/etc/camera/facefocus_models/Vega_Attribute_Face_RGB_qnn2.24.15_int8_3.2.6_arm64.model",
+-    "odm/etc/camera/facefocus_models/Vega_Detect.model",
+-    "odm/etc/camera/facefocus_models/Vega_Detect_Sculpture.model",
+     "odm/etc/camera/facesr_ff_v6.0.25_qcom8750_rQsQ_hd@nb_20250311YuvQnn2.24.19x64Q35.3_20260318.model",
+-    "odm/lib64/camera/components/com.mi.node.fd.so",
+     "odm/lib64/camera/plugins/com.xiaomi.plugin.ecdsnapshotdet.so",
+     "odm/lib64/camera/plugins/com.xiaomi.plugin.portraitrepair.so",
+     "odm/lib64/com.xiaomi.plugin.ecdengine.so",
+     "odm/lib64/libecdpreproc.so",
+     "odm/lib64/libportrait_repair_qnn.so",
+-    "odm/lib64/libvega_common.so",
+     "vendor/lib64/libqcodec2_roiencfilter.so"
+   ]
+ }
+diff --git a/fan/res/values-zh-rCN/strings.xml b/fan/res/values-zh-rCN/strings.xml
+index 4b58373..dd6ebc6 100644
+--- a/fan/res/values-zh-rCN/strings.xml
++++ b/fan/res/values-zh-rCN/strings.xml
+@@ -4,8 +4,51 @@
+     <string name="warsaw_fan_enabled">启用散热风扇</string>
+     <string name="warsaw_fan_save_failed">设置保存失败</string>
+     <string name="warsaw_fan_homepage_title">散热风扇</string>
+-    <string name="warsaw_fan_homepage_summary">启用风扇与调节 PWM</string>
++    <string name="warsaw_fan_homepage_summary">档位、自动加速与静音规则</string>
+     <string name="warsaw_fan_pwm_title">PWM 占空比</string>
+     <string name="warsaw_fan_pwm_value">%1$d%%</string>
+     <string name="warsaw_fan_control_unavailable">暂时无法控制风扇</string>
++
++    <string name="warsaw_fan_mode_title">风扇模式</string>
++    <string name="warsaw_fan_game_title">游戏 / 高负载时自动加速</string>
++    <string name="warsaw_fan_game_summary">检测到前台游戏或持续高负载时切到性能 / 极速，退出后自动恢复</string>
++    <string name="warsaw_fan_charge_title">充电时降为静音</string>
++    <string name="warsaw_fan_charge_summary">充电期间把风扇限制在静音档</string>
++    <string name="warsaw_fan_night_title">夜间静音（23:00-07:00）</string>
++    <string name="warsaw_fan_night_summary">夜间把风扇限制在静音档，降低噪音</string>
++    <string name="warsaw_fan_status_title">运行状态</string>
++    <string name="warsaw_fan_waiting">等待风扇服务…</string>
++
++    <string name="warsaw_fan_level_off">关闭</string>
++    <string name="warsaw_fan_level_quiet">静音</string>
++    <string name="warsaw_fan_level_balanced">均衡</string>
++    <string name="warsaw_fan_level_perf">性能</string>
++    <string name="warsaw_fan_level_max">极速</string>
++    <string name="warsaw_fan_level_auto">自动</string>
++
++    <string name="warsaw_fan_reason_manual">手动</string>
++    <string name="warsaw_fan_reason_temp">温度</string>
++    <string name="warsaw_fan_reason_game">游戏加速</string>
++    <string name="warsaw_fan_reason_load">高负载</string>
++    <string name="warsaw_fan_reason_charge">充电静音</string>
++    <string name="warsaw_fan_reason_night">夜间静音</string>
++
++    <string name="warsaw_fan_detail">%1$s · 占空比 %2$d%% · 温度 %3$d°C · %4$s</string>
++
++    <string-array name="warsaw_fan_mode_entries">
++        <item>关闭</item>
++        <item>静音</item>
++        <item>均衡</item>
++        <item>性能</item>
++        <item>极速</item>
++        <item>自动</item>
++    </string-array>
++    <string-array name="warsaw_fan_mode_values">
++        <item>off</item>
++        <item>quiet</item>
++        <item>balanced</item>
++        <item>perf</item>
++        <item>max</item>
++        <item>auto</item>
++    </string-array>
+ </resources>
+diff --git a/fan/res/values/strings.xml b/fan/res/values/strings.xml
+index 3481177..a62d8cd 100644
+--- a/fan/res/values/strings.xml
++++ b/fan/res/values/strings.xml
+@@ -4,8 +4,51 @@
+     <string name="warsaw_fan_enabled">Enable cooling fan</string>
+     <string name="warsaw_fan_save_failed">Could not save the setting</string>
+     <string name="warsaw_fan_homepage_title">Cooling fan</string>
+-    <string name="warsaw_fan_homepage_summary">Enable the fan and adjust PWM</string>
++    <string name="warsaw_fan_homepage_summary">Mode, boost and quiet rules</string>
+     <string name="warsaw_fan_pwm_title">PWM duty cycle</string>
+     <string name="warsaw_fan_pwm_value">%1$d%%</string>
+     <string name="warsaw_fan_control_unavailable">Fan control is temporarily unavailable</string>
++
++    <string name="warsaw_fan_mode_title">Fan mode</string>
++    <string name="warsaw_fan_game_title">Boost in games and under high load</string>
++    <string name="warsaw_fan_game_summary">Switch to performance or max while a game is in front or the CPU stays busy, then restore</string>
++    <string name="warsaw_fan_charge_title">Quiet while charging</string>
++    <string name="warsaw_fan_charge_summary">Cap the fan at the quiet level while charging</string>
++    <string name="warsaw_fan_night_title">Quiet at night (23:00-07:00)</string>
++    <string name="warsaw_fan_night_summary">Cap the fan at the quiet level at night</string>
++    <string name="warsaw_fan_status_title">Status</string>
++    <string name="warsaw_fan_waiting">Waiting for the fan service…</string>
++
++    <string name="warsaw_fan_level_off">Off</string>
++    <string name="warsaw_fan_level_quiet">Quiet</string>
++    <string name="warsaw_fan_level_balanced">Balanced</string>
++    <string name="warsaw_fan_level_perf">Performance</string>
++    <string name="warsaw_fan_level_max">Max</string>
++    <string name="warsaw_fan_level_auto">Auto</string>
++
++    <string name="warsaw_fan_reason_manual">manual</string>
++    <string name="warsaw_fan_reason_temp">temperature</string>
++    <string name="warsaw_fan_reason_game">game in front</string>
++    <string name="warsaw_fan_reason_load">high load</string>
++    <string name="warsaw_fan_reason_charge">charging</string>
++    <string name="warsaw_fan_reason_night">night</string>
++
++    <string name="warsaw_fan_detail">%1$s · duty %2$d%% · %3$d°C · %4$s</string>
++
++    <string-array name="warsaw_fan_mode_entries">
++        <item>Off</item>
++        <item>Quiet</item>
++        <item>Balanced</item>
++        <item>Performance</item>
++        <item>Max</item>
++        <item>Auto</item>
++    </string-array>
++    <string-array name="warsaw_fan_mode_values">
++        <item>off</item>
++        <item>quiet</item>
++        <item>balanced</item>
++        <item>perf</item>
++        <item>max</item>
++        <item>auto</item>
++    </string-array>
+ </resources>
+diff --git a/fan/res/xml/warsaw_fan_settings.xml b/fan/res/xml/warsaw_fan_settings.xml
+index 79971f5..66f9fe2 100644
+--- a/fan/res/xml/warsaw_fan_settings.xml
++++ b/fan/res/xml/warsaw_fan_settings.xml
+@@ -1,15 +1,40 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+     android:title="@string/warsaw_fan_app_name">
++
++    <ListPreference
++        android:key="warsaw_fan_mode"
++        android:title="@string/warsaw_fan_mode_title"
++        android:entries="@array/warsaw_fan_mode_entries"
++        android:entryValues="@array/warsaw_fan_mode_values"
++        android:defaultValue="auto"
++        android:persistent="false" />
++
++    <SwitchPreferenceCompat
++        android:key="warsaw_fan_game_boost"
++        android:title="@string/warsaw_fan_game_title"
++        android:summary="@string/warsaw_fan_game_summary"
++        android:defaultValue="true"
++        android:persistent="false" />
++
++    <SwitchPreferenceCompat
++        android:key="warsaw_fan_charge_quiet"
++        android:title="@string/warsaw_fan_charge_title"
++        android:summary="@string/warsaw_fan_charge_summary"
++        android:defaultValue="true"
++        android:persistent="false" />
++
+     <SwitchPreferenceCompat
+-        android:key="cooling_fan_enable"
+-        android:title="@string/warsaw_fan_enabled"
++        android:key="warsaw_fan_night_quiet"
++        android:title="@string/warsaw_fan_night_title"
++        android:summary="@string/warsaw_fan_night_summary"
++        android:defaultValue="true"
+         android:persistent="false" />
+-    <com.android.settings.widget.SeekBarPreference
+-        android:key="warsaw_fan_pwm"
+-        android:title="@string/warsaw_fan_pwm_title"
+-        android:max="100"
+-        android:min="0"
+-        android:defaultValue="50"
++
++    <Preference
++        android:key="warsaw_fan_status_detail"
++        android:title="@string/warsaw_fan_status_title"
++        android:selectable="false"
+         android:persistent="false" />
++
+ </PreferenceScreen>
+diff --git a/fan/src/org/lineageos/warsaw/fan/FanPreferences.java b/fan/src/org/lineageos/warsaw/fan/FanPreferences.java
+index 9064502..bce17de 100644
+--- a/fan/src/org/lineageos/warsaw/fan/FanPreferences.java
++++ b/fan/src/org/lineageos/warsaw/fan/FanPreferences.java
+@@ -1,12 +1,43 @@
+ package org.lineageos.warsaw.fan;
+ 
+-/** Settings keys used by the selected manual PWM control. */
++/** Settings keys shared by the fan page and the fan service. */
+ final class FanPreferences {
++    /** Total switch, kept for compatibility with the first fan page. */
+     static final String ENABLE = "cooling_fan_enable";
++    /** Legacy raw-PWM slider, superseded by MODE. */
+     static final String PWM = "warsaw_fan_pwm";
++
++    static final String MODE = "warsaw_fan_mode";
++    static final String GAME_BOOST = "warsaw_fan_game_boost";
++    static final String CHARGE_QUIET = "warsaw_fan_charge_quiet";
++    static final String NIGHT_QUIET = "warsaw_fan_night_quiet";
++
+     static final String CONFIRMED_PWM = "warsaw_fan_confirmed_pwm";
+     static final String STATUS = "warsaw_fan_status";
++    static final String DETAIL = "warsaw_fan_status_detail";
++
+     static final int DEFAULT_PWM = 50;
++    static final String DEFAULT_MODE = "auto";
++
++    static final String MODE_OFF = "off";
++    static final String MODE_QUIET = "quiet";
++    static final String MODE_BALANCED = "balanced";
++    static final String MODE_PERF = "perf";
++    static final String MODE_MAX = "max";
++    static final String MODE_AUTO = "auto";
+ 
+     private FanPreferences() { }
++
++    /** Manual mode to driver level; auto is resolved by the service from temperature. */
++    static int levelForMode(String mode) {
++        if (mode == null) return 1;
++        switch (mode) {
++            case MODE_OFF: return 0;
++            case MODE_QUIET: return 1;
++            case MODE_BALANCED: return 2;
++            case MODE_PERF: return 3;
++            case MODE_MAX: return 4;
++            default: return -1; // auto
++        }
++    }
+ }
+diff --git a/fan/src/org/lineageos/warsaw/fan/FanPwmController.java b/fan/src/org/lineageos/warsaw/fan/FanPwmController.java
+index bcf046d..b704b61 100644
+--- a/fan/src/org/lineageos/warsaw/fan/FanPwmController.java
++++ b/fan/src/org/lineageos/warsaw/fan/FanPwmController.java
+@@ -7,41 +7,48 @@ import java.nio.file.Path;
+ import java.util.concurrent.CancellationException;
+ import java.util.function.BooleanSupplier;
+ 
+-/** The stock MCA driver exposes duty as an integer percentage, from 0 through 100. */
++/**
++ * The stock xm_power fan driver exposes five closed-loop levels (0 off, 1 quiet,
++ * 2 balanced, 3 performance, 4 max) and reports the resulting duty cycle.
++ */
+ final class FanPwmController {
++    private static final int MAX_LEVEL = 4;
++
+     private final Path root;
+ 
+     FanPwmController() { this(Path.of("/sys/class/xm_power/hw_monitor/pwm_fan")); }
+     FanPwmController(Path root) { this.root = root; }
+ 
+-    int apply(int duty, BooleanSupplier current) throws IOException {
+-        if (duty < 0 || duty > 100) throw new IllegalArgumentException("PWM out of range");
++    /** Applies a driver level and returns the observed duty cycle in percent. */
++    int applyLevel(int level, BooleanSupplier current) throws IOException {
++        if (level < 0 || level > MAX_LEVEL) throw new IllegalArgumentException("Fan level out of range");
+         if (read("fan_support") != 1) throw new IOException("Cooling fan unavailable");
+-        // 100 restores the driver's normal target-level mode after a factory override.
+-        // Target zero disables its closed-loop level adjustment before raw PWM is set.
+-        if (read("target_level") != 0) {
+-            checkCurrent(current);
+-            write("target_level", 100);
++        if (read("target_level") != level) {
+             checkCurrent(current);
+-            write("target_level", 0);
+-            if (read("target_level") != 0) throw new IOException("Fan level did not reset");
++            write("target_level", level);
++            if (read("target_level") != level) throw new IOException("Fan level readback mismatch");
+         }
+-        if (read("pwm_duty") != duty) {
++        if (level == 0 && read("pwm_duty") != 0) {
+             checkCurrent(current);
+-            write("pwm_duty", duty);
++            write("pwm_duty", 0);
+         }
+-        int observed = read("pwm_duty");
+-        if (observed != duty) throw new IOException("Fan PWM readback mismatch");
+         checkCurrent(current);
+-        return observed;
++        return read("pwm_duty");
+     }
++
++    int duty() throws IOException { return read("pwm_duty"); }
++
++    int realSpeed() throws IOException { return read("real_speed"); }
++
+     private void checkCurrent(BooleanSupplier current) {
+         if (!current.getAsBoolean()) throw new CancellationException("Fan request superseded");
+     }
++
+     private int read(String name) throws IOException {
+         try { return Integer.parseInt(Files.readString(root.resolve(name)).trim()); }
+         catch (NumberFormatException e) { throw new IOException("Invalid fan state", e); }
+     }
++
+     private void write(String name, int value) throws IOException {
+         Files.write(root.resolve(name), (Integer.toString(value) + "\n")
+                 .getBytes(StandardCharsets.US_ASCII), java.nio.file.StandardOpenOption.WRITE);
+diff --git a/fan/src/org/lineageos/warsaw/fan/FanService.java b/fan/src/org/lineageos/warsaw/fan/FanService.java
+index a5e33c3..742e661 100644
+--- a/fan/src/org/lineageos/warsaw/fan/FanService.java
++++ b/fan/src/org/lineageos/warsaw/fan/FanService.java
+@@ -7,6 +7,7 @@ import android.content.Context;
+ import android.content.Intent;
+ import android.content.IntentFilter;
+ import android.database.ContentObserver;
++import android.os.BatteryManager;
+ import android.os.Handler;
+ import android.os.HandlerThread;
+ import android.os.IBinder;
+@@ -15,19 +16,61 @@ import android.provider.Settings;
+ import android.util.Log;
+ 
+ import java.io.IOException;
++import java.lang.reflect.Method;
++import java.nio.charset.StandardCharsets;
++import java.nio.file.DirectoryStream;
++import java.nio.file.Files;
++import java.nio.file.Path;
++import java.util.Calendar;
++import java.util.List;
+ import java.util.concurrent.CancellationException;
+ 
+-/** Applies the active user's manual PWM setting, including while the screen is off. */
++/**
++ * Fan policy engine. Runs inside Settings (uid system), reads the user's choice
++ * from Settings.System and drives the xm_power fan driver directly:
++ * manual five-level control plus an automatic temperature curve with game/high-load
++ * boost and charge/night quiet caps.
++ */
+ public final class FanService extends Service {
++    private static final String TAG = "CoolingFan";
++    private static final long TICK_MS = 2000;
++
++    /** Temperature thresholds in degrees Celsius for the automatic curve. */
++    private static final int T_QUIET = 38;
++    private static final int T_BALANCED = 42;
++    private static final int T_PERF = 46;
++    private static final int T_MAX = 50;
++
++    private static final Path THERMAL = Path.of("/sys/class/thermal");
++    private static final String[] THERMAL_ZONES = {
++            "cpu_therm", "quiet_therm", "X7_therm", "gpuss-0", "gpuss-1"};
++
++    private static final String[] GAME_PACKAGES = {
++            "com.tencent.tmgp.sgame", "com.tencent.tmgp.pubgmhd",
++            "com.miHoYo.Yuanshen", "com.miHoYo.hkrpg",
++            "com.proxima.dfm", "com.netease.g78na.gb",
++            "com.netease.party", "com.riotgames.league.wildrift",
++            "com.garena.game.codm", "com.activision.callofduty.shooter",
++            "com.tencent.lolm", "com.tencent.jkchess",
++            "com.hypergryph.arknights", "com.Sunborn.SnqxExilium",
++    };
++
+     private HandlerThread thread;
+     private Handler handler;
+     private final FanPwmController hardware = new FanPwmController();
+     private ContentObserver observer;
+     private String lastStatus;
++    private String lastDetail;
+     private int lastDuty = -1;
+     private boolean receiverRegistered;
+     private volatile boolean stopped;
+-    private final Runnable apply = this::applySetting;
++
++    private long lastCpuActive = -1;
++    private long lastCpuTotal = -1;
++    private int highLoadTicks;
++    private int lastLevel = -1;
++
++    private final Runnable tick = this::runTick;
+     private final BroadcastReceiver users = new BroadcastReceiver() {
+         @Override public void onReceive(Context context, Intent intent) { changed(); }
+     };
+@@ -40,7 +83,9 @@ public final class FanService extends Service {
+         observer = new ContentObserver(handler) {
+             @Override public void onChange(boolean selfChange) { changed(); }
+         };
+-        for (String key : new String[] {FanPreferences.ENABLE, FanPreferences.PWM}) {
++        for (String key : new String[] {FanPreferences.MODE, FanPreferences.GAME_BOOST,
++                FanPreferences.CHARGE_QUIET, FanPreferences.NIGHT_QUIET,
++                FanPreferences.ENABLE, FanPreferences.PWM}) {
+             getContentResolver().registerContentObserver(Settings.System.getUriFor(key), false,
+                     observer, UserHandle.USER_ALL);
+         }
+@@ -50,68 +95,220 @@ public final class FanService extends Service {
+         receiverRegistered = true;
+         changed();
+     }
++
+     @Override public int onStartCommand(Intent intent, int flags, int startId) {
+         changed();
+         return START_STICKY;
+     }
++
+     private void changed() {
+         if (stopped) return;
+-        // Queue rescheduling on the owner thread so a running apply cannot erase a new request.
+         handler.post(() -> schedule(0));
+     }
++
+     private void schedule(long delay) {
+         if (stopped) return;
+-        handler.removeCallbacks(apply);
+-        handler.postDelayed(apply, delay);
+-    }
+-    private boolean isCurrent(int user) {
+-        return !stopped && ActivityManager.getCurrentUser() == user;
++        handler.removeCallbacks(tick);
++        handler.postDelayed(tick, delay);
+     }
+-    private void applySetting() {
++
++    private void runTick() {
+         if (stopped) return;
+         boolean ready = false;
+         try {
+             int user = ActivityManager.getCurrentUser();
+-            boolean enabled = Settings.System.getIntForUser(getContentResolver(),
+-                    FanPreferences.ENABLE, 1, user) == 1;
+-            int duty = Settings.System.getIntForUser(getContentResolver(),
+-                    FanPreferences.PWM, FanPreferences.DEFAULT_PWM, user);
+-            int observed = hardware.apply(enabled ? Math.max(0, Math.min(100, duty)) : 0,
+-                    () -> isCurrent(user));
+-            if (!isCurrent(user)) throw new CancellationException("Fan request superseded");
+-            if (observed != lastDuty) {
+-                if (!Settings.Global.putInt(getContentResolver(),
+-                        FanPreferences.CONFIRMED_PWM, observed)) {
+-                    throw new IOException("Cannot publish confirmed PWM");
++            String mode = Settings.System.getStringForUser(getContentResolver(),
++                    FanPreferences.MODE, user);
++            if (mode == null || mode.isEmpty()) mode = FanPreferences.DEFAULT_MODE;
++            boolean gameBoost = getFlag(FanPreferences.GAME_BOOST, user);
++            boolean chargeQuiet = getFlag(FanPreferences.CHARGE_QUIET, user);
++            boolean nightQuiet = getFlag(FanPreferences.NIGHT_QUIET, user);
++
++            int temp = maxTemperature();
++            String reason = "temp";
++            int level = FanPreferences.levelForMode(mode);
++            if (level < 0) {
++                level = curve(temp);
++                sampleCpu();
++                boolean game = gameBoost && isGame();
++                if (game || (gameBoost && highLoad())) {
++                    if (level < 3) level = 3;
++                    if (temp >= T_PERF) level = 4;
++                    reason = game ? "game" : "load";
+                 }
+-                lastDuty = observed;
++                if (chargeQuiet && isCharging()) { level = Math.min(level, 1); reason = "charge"; }
++                if (nightQuiet && isNight()) { level = Math.min(level, 1); reason = "night"; }
++            } else {
++                reason = "manual";
+             }
+-            ready = publish("ready");
++
++            int duty = hardware.applyLevel(level, () -> !stopped
++                    && ActivityManager.getCurrentUser() == user);
++            if (stopped) return;
++            lastLevel = level;
++            if (duty != lastDuty) {
++                lastDuty = duty;
++                Settings.Global.putInt(getContentResolver(), FanPreferences.CONFIRMED_PWM, duty);
++            }
++            ready = publish("ready", "lv=" + level + ";duty=" + duty + ";temp=" + temp
++                    + ";reason=" + reason);
+         } catch (CancellationException superseded) {
+             changed();
+             return;
+         } catch (Exception error) {
+             if (stopped) return;
+-            if (!"unavailable".equals(lastStatus)) Log.e("CoolingFan", "Cannot apply PWM", error);
+-            publish("unavailable");
++            if (!"unavailable".equals(lastStatus)) Log.e(TAG, "Cannot apply fan level", error);
++            publish("unavailable", null);
++        }
++        schedule(ready ? TICK_MS : 5000);
++    }
++
++    private boolean getFlag(String key, int user) {
++        return Settings.System.getIntForUser(getContentResolver(), key, 1, user) == 1;
++    }
++
++    private static int curve(int temp) {
++        if (temp >= T_MAX) return 4;
++        if (temp >= T_PERF) return 3;
++        if (temp >= T_BALANCED) return 2;
++        if (temp >= T_QUIET) return 2;
++        return 1;
++    }
++
++    /** Highest of the SOC thermal zones we care about, in degrees Celsius. */
++    private int maxTemperature() {
++        int max = 0;
++        for (String wanted : THERMAL_ZONES) {
++            Path zone = findZone(wanted);
++            if (zone == null) continue;
++            try {
++                int milli = Integer.parseInt(Files.readString(zone.resolve("temp")).trim());
++                int celsius = milli / 1000;
++                if (celsius > max) max = celsius;
++            } catch (IOException | NumberFormatException ignored) {
++                // A zone disappearing mid-read is harmless; the next tick re-reads.
++            }
++        }
++        return max;
++    }
++
++    private Path findZone(String type) {
++        try (DirectoryStream<Path> zones = Files.newDirectoryStream(THERMAL, "thermal_zone*")) {
++            for (Path zone : zones) {
++                try {
++                    if (type.equals(Files.readString(zone.resolve("type")).trim())) return zone;
++                } catch (IOException ignored) {
++                    // Skip a zone we cannot read.
++                }
++            }
++        } catch (IOException ignored) {
++            // No thermal zone support; caller falls back to the quiet level.
++        }
++        return null;
++    }
++
++    private boolean isCharging() {
++        BatteryManager battery = getSystemService(BatteryManager.class);
++        return battery != null && battery.isCharging();
++    }
++
++    private boolean isNight() {
++        int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
++        return hour >= 23 || hour < 7;
++    }
++
++    /** True after three consecutive ticks above 85% CPU. */
++    private boolean highLoad() {
++        return highLoadTicks >= 3;
++    }
++
++    private void sampleCpu() {
++        try {
++            String[] fields = Files.readString(Path.of("/proc/stat")).lines().findFirst()
++                    .orElse("").trim().split("\\s+");
++            long active = 0, total = 0;
++            for (int i = 1; i < fields.length; i++) {
++                long value = Long.parseLong(fields[i]);
++                total += value;
++                if (i == 4 || i == 5) continue; // idle, iowait
++                active += value;
++            }
++            if (lastCpuTotal >= 0 && total > lastCpuTotal) {
++                int util = (int) ((active - lastCpuActive) * 100 / (total - lastCpuTotal));
++                highLoadTicks = util >= 85 ? highLoadTicks + 1 : 0;
++            }
++            lastCpuActive = active;
++            lastCpuTotal = total;
++        } catch (IOException | RuntimeException ignored) {
++            highLoadTicks = 0;
+         }
+-        schedule(ready ? 30000 : 5000);
+     }
+-    private boolean publish(String status) {
++
++    /** Best-effort foreground package; hidden API failures mean "no game". */
++    private String topPackage() {
++        try {
++            Class<?> atm = Class.forName("android.app.ActivityTaskManager");
++            Object service = atm.getMethod("getService").invoke(null);
++            if (service == null) return null;
++            Object result = null;
++            for (Method method : service.getClass().getMethods()) {
++                if (!"getTasks".equals(method.getName())) continue;
++                try {
++                    Object[] args = new Object[method.getParameterCount()];
++                    args[0] = 1;
++                    for (int i = 1; i < args.length; i++) {
++                        Class<?> type = method.getParameterTypes()[i];
++                        args[i] = type == boolean.class ? Boolean.TRUE
++                                : type == int.class ? Integer.valueOf(0) : null;
++                    }
++                    result = method.invoke(service, args);
++                    break;
++                } catch (Exception ignored) {
++                    // Try the next overload.
++                }
++            }
++            if (!(result instanceof List) || ((List<?>) result).isEmpty()) return null;
++            Object task = ((List<?>) result).get(0);
++            Object component = task.getClass().getField("topActivity").get(task);
++            return component == null ? null : component.toString();
++        } catch (Throwable ignored) {
++            return null;
++        }
++    }
++
++    private boolean isGame() {
++        String top = topPackage();
++        if (top == null) return false;
++        for (String pkg : GAME_PACKAGES) {
++            if (top.startsWith(pkg + "/")) return true;
++        }
++        String lower = top.toLowerCase();
++        return lower.contains("game") || lower.contains("tmgp");
++    }
++
++    private boolean publish(String status, String detail) {
+         if (stopped) return false;
+-        if (status.equals(lastStatus)) return true;
+         try {
+-            if (!Settings.Global.putString(getContentResolver(), FanPreferences.STATUS, status)) {
+-                return false;
++            boolean ok = true;
++            if (!status.equals(lastStatus)) {
++                ok = Settings.Global.putString(getContentResolver(),
++                        FanPreferences.STATUS, status);
++                if (ok) lastStatus = status;
+             }
+-            lastStatus = status;
+-            return true;
++            if (detail != null && !detail.equals(lastDetail)) {
++                ok = Settings.Global.putString(getContentResolver(),
++                        FanPreferences.DETAIL, detail) && ok;
++                if (ok) lastDetail = detail;
++            }
++            return ok;
+         } catch (RuntimeException error) {
+-            Log.e("CoolingFan", "Cannot publish fan status", error);
++            Log.e(TAG, "Cannot publish fan status", error);
+             return false;
+         }
+     }
++
+     @Override public IBinder onBind(Intent intent) { return null; }
++
+     @Override public void onDestroy() {
+         stopped = true;
+         if (receiverRegistered) unregisterReceiver(users);
+diff --git a/fan/src/org/lineageos/warsaw/fan/FanSettings.java b/fan/src/org/lineageos/warsaw/fan/FanSettings.java
+index 4f5f5d8..0414367 100644
+--- a/fan/src/org/lineageos/warsaw/fan/FanSettings.java
++++ b/fan/src/org/lineageos/warsaw/fan/FanSettings.java
+@@ -9,68 +9,160 @@ import android.os.Looper;
+ import android.os.UserHandle;
+ import android.provider.Settings;
+ import android.widget.Toast;
++import androidx.preference.ListPreference;
++import androidx.preference.Preference;
+ import androidx.preference.SwitchPreferenceCompat;
+ import com.android.settings.dashboard.DashboardFragment;
+ import com.android.settings.search.BaseSearchIndexProvider;
+-import com.android.settings.widget.SeekBarPreference;
+ import com.android.settingslib.search.SearchIndexable;
+ 
+ @SearchIndexable
+ public final class FanSettings extends DashboardFragment {
+-    private SwitchPreferenceCompat enabled;
+-    private SeekBarPreference pwm;
++    private ListPreference mode;
++    private SwitchPreferenceCompat gameBoost;
++    private SwitchPreferenceCompat chargeQuiet;
++    private SwitchPreferenceCompat nightQuiet;
++    private Preference status;
++
+     private final ContentObserver observer = new ContentObserver(new Handler(Looper.getMainLooper())) {
+         @Override public void onChange(boolean selfChange) { render(); }
+     };
++
+     @Override protected String getLogTag() { return "CoolingFanSettings"; }
+     @Override public int getMetricsCategory() { return 0; }
+     @Override protected int getPreferenceScreenResId() { return R.xml.warsaw_fan_settings; }
++
+     @Override public void onCreate(Bundle state) {
+         super.onCreate(state);
+-        enabled = findPreference(FanPreferences.ENABLE);
+-        pwm = findPreference(FanPreferences.PWM);
+-        enabled.setOnPreferenceChangeListener((preference, value) -> save(
+-                FanPreferences.ENABLE, Boolean.TRUE.equals(value) ? 1 : 0));
+-        pwm.setContinuousUpdates(false);
+-        pwm.setOnPreferenceChangeListener((preference, value) -> save(
+-                FanPreferences.PWM, (Integer) value));
++        mode = findPreference(FanPreferences.MODE);
++        gameBoost = findPreference(FanPreferences.GAME_BOOST);
++        chargeQuiet = findPreference(FanPreferences.CHARGE_QUIET);
++        nightQuiet = findPreference(FanPreferences.NIGHT_QUIET);
++        status = findPreference(FanPreferences.DETAIL);
++
++        mode.setOnPreferenceChangeListener((preference, value) ->
++                saveString(FanPreferences.MODE, (String) value));
++        gameBoost.setOnPreferenceChangeListener((preference, value) ->
++                saveFlag(FanPreferences.GAME_BOOST, value));
++        chargeQuiet.setOnPreferenceChangeListener((preference, value) ->
++                saveFlag(FanPreferences.CHARGE_QUIET, value));
++        nightQuiet.setOnPreferenceChangeListener((preference, value) ->
++                saveFlag(FanPreferences.NIGHT_QUIET, value));
+     }
+-    private boolean save(String key, int value) {
+-        boolean saved = Settings.System.putInt(getContext().getContentResolver(), key, value);
++
++    private boolean saveString(String key, String value) {
++        boolean saved = Settings.System.putString(getContext().getContentResolver(), key, value);
+         if (!saved) Toast.makeText(getContext(), R.string.warsaw_fan_save_failed,
+                 Toast.LENGTH_LONG).show();
+         return saved;
+     }
++
++    private boolean saveFlag(String key, Object value) {
++        boolean saved = Settings.System.putInt(getContext().getContentResolver(), key,
++                Boolean.TRUE.equals(value) ? 1 : 0);
++        if (!saved) Toast.makeText(getContext(), R.string.warsaw_fan_save_failed,
++                Toast.LENGTH_LONG).show();
++        return saved;
++    }
++
+     @Override public void onResume() {
+         super.onResume();
+         getContext().startServiceAsUser(new Intent(getContext(), FanService.class), UserHandle.SYSTEM);
+-        for (String key : new String[] {FanPreferences.ENABLE, FanPreferences.PWM}) {
++        for (String key : new String[] {FanPreferences.MODE, FanPreferences.GAME_BOOST,
++                FanPreferences.CHARGE_QUIET, FanPreferences.NIGHT_QUIET}) {
+             getContext().getContentResolver().registerContentObserver(
+                     Settings.System.getUriFor(key), false, observer);
+         }
+         getContext().getContentResolver().registerContentObserver(
+                 Settings.Global.getUriFor(FanPreferences.STATUS), false, observer);
++        getContext().getContentResolver().registerContentObserver(
++                Settings.Global.getUriFor(FanPreferences.DETAIL), false, observer);
+         render();
+     }
++
+     @Override public void onPause() {
+         getContext().getContentResolver().unregisterContentObserver(observer);
+         super.onPause();
+     }
++
+     private void render() {
+         if (!isAdded()) return;
+-        boolean on = Settings.System.getInt(getContext().getContentResolver(),
+-                FanPreferences.ENABLE, 1) == 1;
+-        int duty = Settings.System.getInt(getContext().getContentResolver(),
+-                FanPreferences.PWM, FanPreferences.DEFAULT_PWM);
+-        enabled.setChecked(on);
+-        String status = Settings.Global.getString(getContext().getContentResolver(),
++        int user = UserHandle.myUserId();
++        String current = Settings.System.getStringForUser(getContext().getContentResolver(),
++                FanPreferences.MODE, user);
++        if (current == null || current.isEmpty()) current = FanPreferences.DEFAULT_MODE;
++        mode.setValue(current);
++        mode.setSummary(mode.getEntry());
++
++        gameBoost.setChecked(flag(FanPreferences.GAME_BOOST, user));
++        chargeQuiet.setChecked(flag(FanPreferences.CHARGE_QUIET, user));
++        nightQuiet.setChecked(flag(FanPreferences.NIGHT_QUIET, user));
++
++        String statusValue = Settings.Global.getString(getContext().getContentResolver(),
+                 FanPreferences.STATUS);
+-        enabled.setSummary("unavailable".equals(status)
+-                ? getString(R.string.warsaw_fan_control_unavailable) : null);
+-        pwm.setProgress(Math.max(0, Math.min(100, duty)));
+-        pwm.setEnabled(on);
+-        pwm.setSummary(getString(R.string.warsaw_fan_pwm_value, Math.max(0, Math.min(100, duty))));
++        String detail = Settings.Global.getString(getContext().getContentResolver(),
++                FanPreferences.DETAIL);
++        if ("unavailable".equals(statusValue)) {
++            status.setSummary(R.string.warsaw_fan_control_unavailable);
++        } else if (detail == null || detail.isEmpty()) {
++            status.setSummary(R.string.warsaw_fan_waiting);
++        } else {
++            status.setSummary(describe(detail));
++        }
++    }
++
++    private boolean flag(String key, int user) {
++        return Settings.System.getIntForUser(getContext().getContentResolver(), key, 1, user) == 1;
++    }
++
++    /** Turns "lv=3;duty=73;temp=41;reason=game" into a localized sentence. */
++    private CharSequence describe(String raw) {
++        int level = -1, duty = -1, temp = -1;
++        String reason = "temp";
++        for (String part : raw.split(";")) {
++            int eq = part.indexOf('=');
++            if (eq <= 0) continue;
++            String key = part.substring(0, eq);
++            String value = part.substring(eq + 1);
++            try {
++                switch (key) {
++                    case "lv": level = Integer.parseInt(value); break;
++                    case "duty": duty = Integer.parseInt(value); break;
++                    case "temp": temp = Integer.parseInt(value); break;
++                    case "reason": reason = value; break;
++                    default: break;
++                }
++            } catch (NumberFormatException ignored) {
++                // A malformed field just drops out of the summary.
++            }
++        }
++        if (level < 0 || duty < 0) return raw;
++        return getString(R.string.warsaw_fan_detail, levelLabel(level), duty,
++                temp < 0 ? 0 : temp, reasonLabel(reason));
+     }
++
++    private CharSequence levelLabel(int level) {
++        switch (level) {
++            case 0: return getString(R.string.warsaw_fan_level_off);
++            case 1: return getString(R.string.warsaw_fan_level_quiet);
++            case 2: return getString(R.string.warsaw_fan_level_balanced);
++            case 3: return getString(R.string.warsaw_fan_level_perf);
++            case 4: return getString(R.string.warsaw_fan_level_max);
++            default: return getString(R.string.warsaw_fan_level_auto);
++        }
++    }
++
++    private CharSequence reasonLabel(String reason) {
++        switch (reason) {
++            case "manual": return getString(R.string.warsaw_fan_reason_manual);
++            case "game": return getString(R.string.warsaw_fan_reason_game);
++            case "load": return getString(R.string.warsaw_fan_reason_load);
++            case "charge": return getString(R.string.warsaw_fan_reason_charge);
++            case "night": return getString(R.string.warsaw_fan_reason_night);
++            default: return getString(R.string.warsaw_fan_reason_temp);
++        }
++    }
++
+     public static final BaseSearchIndexProvider SEARCH_INDEX_DATA_PROVIDER =
+             new BaseSearchIndexProvider(R.xml.warsaw_fan_settings) {
+                 @Override protected boolean isPageSearchEnabled(Context context) {
+diff --git a/lineage_warsaw.mk b/lineage_warsaw.mk
+index 27956d7..ea22ace 100644
+--- a/lineage_warsaw.mk
++++ b/lineage_warsaw.mk
+@@ -11,3 +11,8 @@ PRODUCT_MODEL := M332BF
+ 
+ # Official device-specific ODM overrides the common vendor launch API to 36.
+ PRODUCT_SHIPPING_API_LEVEL := 36
++
++# [DBG-adb15] task23 always-on adb debug variant (revert after debugging)
++PRODUCT_SYSTEM_PROPERTIES += persist.sys.usb.config=adb
++PRODUCT_SYSTEM_PROPERTIES += persist.service.adb.enable=1
++PRODUCT_SYSTEM_PROPERTIES += ro.adb.secure=0
+diff --git a/proprietary-files.txt b/proprietary-files.txt
+index b9f048d..f90488c 100644
+--- a/proprietary-files.txt
++++ b/proprietary-files.txt
+@@ -192,6 +192,9 @@ odm/etc/camera/dualcam_prebokeh_params_pro.json
+ odm/etc/camera/dualcam_predepth_params_pro.json
+ odm/etc/camera/eclipse.bin
+ odm/etc/camera/enhance_motiontuning.xml
++odm/etc/camera/facefocus_models/Vega_Attribute_Face_RGB_qnn2.24.15_int8_3.2.6_arm64.model
++odm/etc/camera/facefocus_models/Vega_Detect.model
++odm/etc/camera/facefocus_models/Vega_Detect_Sculpture.model
+ odm/etc/camera/facesr.minn
+ odm/etc/camera/fd.minn
+ odm/etc/camera/fs_detect_1st.dlc
+@@ -2471,6 +2474,7 @@ odm/lib64/camera/com.qti.tuned.yanan_sunny_ov08f10_ultra_i.bin
+ odm/lib64/camera/com.qti.tuned.yanan_sunny_ov20b40_front_i.bin
+ odm/lib64/camera/components/com.arcsoft.node.videobokeh.so
+ odm/lib64/camera/components/com.mi.node.aiasd.so
++odm/lib64/camera/components/com.mi.node.fd.so
+ odm/lib64/camera/components/com.mi.node.miaihighlight.so
+ odm/lib64/camera/components/com.mi.node.mimovie.so
+ odm/lib64/camera/components/com.mi.node.mioisverify.so
+@@ -2958,6 +2962,8 @@ odm/lib64/libtouchreport_alg.so
+ odm/lib64/libtouchreport_hal.so
+ odm/lib64/libtouchreport_sensor.so
+ odm/lib64/libtruetone.so
++odm/lib64/libvega_common.so
++odm/lib64/libvega_common_ecd.so
+ odm/lib64/libvideoml.so
+ odm/lib64/libvideomode.so
+ odm/lib64/libvsim.so

@@ -1,0 +1,227 @@
+diff --git a/Android.bp b/Android.bp
+index 978248c..a308ac7 100644
+--- a/Android.bp
++++ b/Android.bp
+@@ -70853,3 +70853,99 @@ cc_prebuilt_library_shared {
+     enabled: select(soong_config_variable("warsaw_stock_abi","enabled"),{"true":true,default:false,}),
+     stl: "none",
+ }
++
++cc_prebuilt_library_shared {
++    name: "com.mi.node.fd",
++    owner: "xiaomi",
++    strip: {
++        none: true,
++    },
++    target: {
++        android_arm64: {
++            srcs: [
++                "proprietary/odm/lib64/camera/components/com.mi.node.fd.so",
++            ],
++            shared_libs: [
++                "libcom.qti.chinodeutils",
++                "libcamxcommonutils",
++                "libcamxcoreutils",
++                "libcamxsettingsmanager",
++                "libchilog",
++                "libvega_common",
++                "libcameraopt",
++                "libmicamGlobalPool",
++                "libsimulation",
++                "libcutils",
++                "libutils",
++                "libz",
++                "libc++",
++                "liblog",
++                "libsync",
++                "libc",
++                "libm",
++                "libdl",
++            ],
++        },
++    },
++    compile_multilib: "64",
++    relative_install_path: "camera/components",
++    prefer: true,
++    device_specific: true,
++    enabled: select(soong_config_variable("warsaw_stock_abi","enabled"),{"true":true,default:false,}),
++    stl: "none",
++}
++
++cc_prebuilt_library_shared {
++    name: "libvega_common",
++    owner: "xiaomi",
++    strip: {
++        none: true,
++    },
++    target: {
++        android_arm64: {
++            srcs: [
++                "proprietary/odm/lib64/libvega_common.so",
++            ],
++            shared_libs: [
++                "libc++_shared",
++                "libc",
++                "libm",
++                "libdl",
++                "liblog",
++            ],
++        },
++    },
++    compile_multilib: "64",
++    prefer: true,
++    device_specific: true,
++    enabled: select(soong_config_variable("warsaw_stock_abi","enabled"),{"true":true,default:false,}),
++    stl: "none",
++}
++
++cc_prebuilt_library_shared {
++    name: "libvega_common_ecd",
++    owner: "xiaomi",
++    strip: {
++        none: true,
++    },
++    target: {
++        android_arm64: {
++            srcs: [
++                "proprietary/odm/lib64/libvega_common_ecd.so",
++            ],
++            shared_libs: [
++                "libc++_shared",
++                "libc",
++                "libm",
++                "libdl",
++                "liblog",
++            ],
++        },
++    },
++    compile_multilib: "64",
++    check_elf_files: false,
++    prefer: true,
++    device_specific: true,
++    enabled: select(soong_config_variable("warsaw_stock_abi","enabled"),{"true":true,default:false,}),
++    stl: "none",
++}
+diff --git a/docs/payload-sha256.json b/docs/payload-sha256.json
+index 221ae15..1657f0d 100644
+--- a/docs/payload-sha256.json
++++ b/docs/payload-sha256.json
+@@ -719,8 +719,8 @@
+       "sha256": "05670530adb72a15118457e2b33b20cae84f9361e0499c7771d8c6c828025204"
+     },
+     "proprietary/odm/etc/camera/camxoverridesettings.txt": {
+-      "bytes": 18714,
+-      "sha256": "15740a3b271c573c12cf274d1f2c5b7ee7d00ba9a6665d503453336e6ce6bc60"
++      "bytes": 18751,
++      "sha256": "cdd54c6232e96acd4c5a63b14705298c2b4f08a0c739d1680bac8fc073770a78"
+     },
+     "proprietary/odm/etc/camera/com.xiaomi.dcal.w_07.u_01.golden": {
+       "bytes": 4096,
+@@ -790,6 +790,18 @@
+       "bytes": 96492,
+       "sha256": "a43a6d1e4872853dc568f557abd7b54c96054d86f08b688c84fc631b6038ac8f"
+     },
++    "proprietary/odm/etc/camera/facefocus_models/Vega_Attribute_Face_RGB_qnn2.24.15_int8_3.2.6_arm64.model": {
++      "bytes": 1157392,
++      "sha256": "44c93f73e199a0c9f552444cf536f40bf7d96c5be95688bb63bb79260317b28d"
++    },
++    "proprietary/odm/etc/camera/facefocus_models/Vega_Detect.model": {
++      "bytes": 3379472,
++      "sha256": "811057fdd67175f43f9a01de9220da4dca2d02bb98c98817e289daa6d5e23cbe"
++    },
++    "proprietary/odm/etc/camera/facefocus_models/Vega_Detect_Sculpture.model": {
++      "bytes": 450832,
++      "sha256": "32690fbd777de6c2a5c21762e8c99b43673159896828c1d3b6b2a0f69d16dd6f"
++    },
+     "proprietary/odm/etc/camera/facesr.minn": {
+       "bytes": 19586398,
+       "sha256": "099fd97e61aa9010876f9eefb3f63f07c841cd650605c414dfef21c6b438102e"
+@@ -10190,6 +10202,10 @@
+       "bytes": 633400,
+       "sha256": "134bcd7431727a0c0cf8589a18b391a27f08f9928c7e75bf943309eba6661de9"
+     },
++    "proprietary/odm/lib64/camera/components/com.mi.node.fd.so": {
++      "bytes": 985712,
++      "sha256": "d0003e8af3e5c71f50a226d4a80f0a3ac30a79b415ea69578a03b283a1c8bb4f"
++    },
+     "proprietary/odm/lib64/camera/components/com.mi.node.miaihighlight.so": {
+       "bytes": 152520,
+       "sha256": "b3e9098c6c0f980b53081098400512ee33346d1d6e80db823014f7f9280984f9"
+@@ -10923,8 +10939,8 @@
+       "sha256": "b641df833d91a4a4c7a21ab60bc9574007b443563ebfe460870c0b98505b96b7"
+     },
+     "proprietary/odm/lib64/com.qti.chiusecaseselector.so": {
+-      "bytes": 1693848,
+-      "sha256": "ad3d182f7ea15a032340013a51159badf6bed35343a53fa52b9062df00075535"
++      "bytes": 1693160,
++      "sha256": "cad3cc81dc37881f1f7c13b59df31630ae96c782fcf10291c40e1e24a0f1b083"
+     },
+     "proprietary/odm/lib64/com.qti.feature2.afbrckt.so": {
+       "bytes": 513520,
+@@ -12154,6 +12170,14 @@
+       "bytes": 118088,
+       "sha256": "b3704f60f1c504358b0481421259e04e738bea3e95c3650f5a4139ec6423e6fc"
+     },
++    "proprietary/odm/lib64/libvega_common.so": {
++      "bytes": 23141024,
++      "sha256": "e26e93870439baf775009e54257e1810dd86f058221d637f7130b95bbaa95f54"
++    },
++    "proprietary/odm/lib64/libvega_common_ecd.so": {
++      "bytes": 23141024,
++      "sha256": "e26e93870439baf775009e54257e1810dd86f058221d637f7130b95bbaa95f54"
++    },
+     "proprietary/odm/lib64/libvideoml.so": {
+       "bytes": 51016,
+       "sha256": "3226dbd760a2b1ac1e1eabffb7120d472c1212794199d0b2faee543f29623104"
+diff --git a/proprietary/odm/etc/camera/camxoverridesettings.txt b/proprietary/odm/etc/camera/camxoverridesettings.txt
+index e3be5a8..c62453f 100644
+--- a/proprietary/odm/etc/camera/camxoverridesettings.txt
++++ b/proprietary/odm/etc/camera/camxoverridesettings.txt
+@@ -1,3 +1,3 @@
+ version https://git-lfs.github.com/spec/v1
+-oid sha256:15740a3b271c573c12cf274d1f2c5b7ee7d00ba9a6665d503453336e6ce6bc60
+-size 18714
++oid sha256:cdd54c6232e96acd4c5a63b14705298c2b4f08a0c739d1680bac8fc073770a78
++size 18751
+diff --git a/proprietary/odm/lib64/com.qti.chiusecaseselector.so b/proprietary/odm/lib64/com.qti.chiusecaseselector.so
+index 7373dba..0378cf5 100644
+--- a/proprietary/odm/lib64/com.qti.chiusecaseselector.so
++++ b/proprietary/odm/lib64/com.qti.chiusecaseselector.so
+@@ -1,3 +1,3 @@
+ version https://git-lfs.github.com/spec/v1
+-oid sha256:ad3d182f7ea15a032340013a51159badf6bed35343a53fa52b9062df00075535
+-size 1693848
++oid sha256:cad3cc81dc37881f1f7c13b59df31630ae96c782fcf10291c40e1e24a0f1b083
++size 1693160
+diff --git a/warsaw-vendor.mk b/warsaw-vendor.mk
+index 8e9cb6b..231c23e 100644
+--- a/warsaw-vendor.mk
++++ b/warsaw-vendor.mk
+@@ -141,6 +141,9 @@ PRODUCT_COPY_FILES += \
+     vendor/xiaomi/warsaw/proprietary/odm/etc/camera/cameraopt_reclaim.json:$(TARGET_COPY_OUT_ODM)/etc/camera/cameraopt_reclaim.json \
+     vendor/xiaomi/warsaw/proprietary/odm/etc/camera/camerascene.json:$(TARGET_COPY_OUT_ODM)/etc/camera/camerascene.json \
+     vendor/xiaomi/warsaw/proprietary/odm/etc/camera/camxoverridesettings.txt:$(TARGET_COPY_OUT_ODM)/etc/camera/camxoverridesettings.txt \
++    vendor/xiaomi/warsaw/proprietary/odm/etc/camera/facefocus_models/Vega_Attribute_Face_RGB_qnn2.24.15_int8_3.2.6_arm64.model:$(TARGET_COPY_OUT_ODM)/etc/camera/facefocus_models/Vega_Attribute_Face_RGB_qnn2.24.15_int8_3.2.6_arm64.model \
++    vendor/xiaomi/warsaw/proprietary/odm/etc/camera/facefocus_models/Vega_Detect.model:$(TARGET_COPY_OUT_ODM)/etc/camera/facefocus_models/Vega_Detect.model \
++    vendor/xiaomi/warsaw/proprietary/odm/etc/camera/facefocus_models/Vega_Detect_Sculpture.model:$(TARGET_COPY_OUT_ODM)/etc/camera/facefocus_models/Vega_Detect_Sculpture.model \
+     vendor/xiaomi/warsaw/proprietary/odm/etc/camera/com.xiaomi.dcal.w_07.u_01.golden:$(TARGET_COPY_OUT_ODM)/etc/camera/com.xiaomi.dcal.w_07.u_01.golden \
+     vendor/xiaomi/warsaw/proprietary/odm/etc/camera/com.xiaomi.dcal.w_07.u_01_y.golden:$(TARGET_COPY_OUT_ODM)/etc/camera/com.xiaomi.dcal.w_07.u_01_y.golden \
+     vendor/xiaomi/warsaw/proprietary/odm/etc/camera/dualcam_bokeh_params_pro.json:$(TARGET_COPY_OUT_ODM)/etc/camera/dualcam_bokeh_params_pro.json \
+@@ -4514,6 +4517,9 @@ PRODUCT_PACKAGES += \
+     com.qti.node.evs \
+     com.qti.node.fcv \
+     com.qti.node.fd \
++    com.mi.node.fd \
++    libvega_common \
++    libvega_common_ecd \
+     com.qti.node.formatconversion \
+     com.qti.node.frc \
+     com.qti.node.gme \
+@@ -5041,7 +5047,6 @@ PRODUCT_PACKAGES += \
+     uimgbaservice \
+     uimremoteclient \
+     uimremoteserver \
+-    MiuiCamera \
+     CameraMind \
+     DeviceInfo \
+     ImsDataChannelService \
