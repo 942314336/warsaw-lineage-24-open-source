@@ -9,7 +9,7 @@ English: 待同步。
 1. **手机上现在跑的包**（`lineage-24.0-20261211-UNOFFICIAL-warsaw.zip`，4.1 GB，SHA-256 `7a1d1d00…`）可以用 lrqtech 公开的三件套源码 + 36 个平台补丁 100% 复现，不需要任何我们私有的源码改动。[A 实测 + B 可复现]
 2. **国行这台机器（固件 OS4.0.8.0.XHPCNXM）能跑基线为 OS4.0.0.15 的设备树**——目前只有一台机器、一次开机作证。[C 单次]
 3. **这台机器的 LineageOS Recovery 能起来、能进 sideload 页面，但 sideload 四次断开**；fastbootd 在原厂系统下也起不来。最终可用的安装路径是 bootloader fastboot 直刷 boot 链 + 整块 `super.img`（见 FLASHING.md）。[A 实测]
-4. **首次刷机卡在 fastboot 循环的根因不是镜像坏**，是 `misc` 里残留 recovery 指令 + `/metadata` 拿着旧加密钥匙。擦 `userdata` + `metadata` + `misc` 三个分区是国行首刷的必要动作。[A 实测，两次复现]
+4. **首刷经历了两个通宵、四层根因才点亮**（按发现顺序）：a) vbmeta 带 disable-flags 刷入会让 ABL 拒载整条链——全套无 flag 自签即可；b) `super` 曾被双重稀疏化（对已稀疏的 img 又套一层 img2simg），liblp 读不出逻辑分区，表现为反复重启；c) 启动失败若干次后 ABL 会把 slot a 标成不可引导，此后**任何**启动都报 Load Error——每次失败后必须先 `set_active a`；d) 早期那次卡 fastboot 循环则是 misc/metadata 状态残留。12-13 白天完成首次开机。[A 实测]
 5. **源码树里有未提交的工作区改动**（风扇服务重写、相机 Vega/FD 组件回补，约 1400 行），产生于 2026-12-13，**不在已装的 20261211 包里，也没编译过**。本仓库把它作为 WIP 补丁收在 `patches/20261213/`，不要与已装包混谈。[A 实测]
 
 ## 本文用词
@@ -43,7 +43,8 @@ English: 待同步。
 | 10-15 ~ 10-27 | 上游：lrqtech 三件套提交，发布 tag `warsaw-20261027` |
 | 12-10 | 源码同步（200 GB，googlesource 掐死后改走 TUNA）；构建 #1/#2 死於 OOM，#3 死於磁盘挤爆引发的 EIO |
 | 12-11 19:45 | 出包成功：`lineage-24.0-20261211-UNOFFICIAL-warsaw.zip`（全程含排障约 3h55m） |
-| 12-11 晚 | 首刷失败 → 探明 metadata/misc 根因 → 回 HyperOS 救砖成功 → 21:48 增编 `super.img` → bootloader 直刷成功，LineageOS 首开机 |
+| 12-11 晚 | 首刷（7 镜像）失败卡 fastboot → 探明 misc/metadata 状态残留 → 回 HyperOS 救砖成功 → 21:48 增编 `super.img` |
+| 12-12 深夜 ~ 12-13 | 两个通宵排障：super 整块直刷 → ABL 拒载（disable-flags 元凶）→ 全套无 flag 自签链加载 OKAY → 循环重启（双重稀疏 super 元凶）→ 修正后暴露 slot 不可引导状态陷阱（`set_active a` 铁律）→ 12-13 白天**首次开机成功**，当晚 Wi-Fi 连网、SIM 识别验证通过 |
 | 12-13 | 树上出现未提交 WIP（风扇服务重写、相机组件回补）；本开源目录当晚整理生成（快照 22:10） |
 
 ## 1. 设备与来源
@@ -78,13 +79,15 @@ LineageOS 24 平台（Android 17, CP2A）           ← snapshot.xml 钉死 1241
 
 ## 4. 安装：为什么最后走 super.img
 
-三次翻车（细节见 FLASHING.md）：
+翻车与根因（完整复盘见 FLASHING.md 铁律清单）：
 
 - recovery 能进、sideload 页面能显示，但 4 次传输秒断（滑条确认后仍然断）。[A]
-- 7 镜像刷完掉 fastboot 循环：`fastboot continue` 报 ABL Load Error。排查结论：不是镜像坏——**misc 的 recovery 指令残留 + metadata 旧加密钥匙**。擦三个元数据分区后原厂槽立刻正常启动。[A]
 - `fastbootd`（逻辑分区写入所需）在原厂 HyperOS 下也起不来，「进 fastbootd 刷逻辑分区」这条路对这台机器不存在。[A]
+- **vbmeta 不能带 disable-flags**：全套自签链 + 无 flag vbmeta 时 ABL 加载 OKAY（解锁态校验描述符、不校验密钥）；第一轮失败正是 disable-flags 毁的。[A，A/B/A 对照复证]
+- **super 必须单层稀疏**：误刷双重稀疏的 `super-sparse.img` 后 init 挂 logo 循环重启，换回构建目录的单层稀疏 `super.img` 立即解决。[A]
+- **slot 状态陷阱**：启动失败若干次后 ABL 把 slot a 标为不可引导，之后一切加载报 Load Error——之前一整轮"镜像被拒"结论都是这个状态造成的假象。铁律：每次失败后先 `fastboot set_active a`。[A]
 
-最终路径：bootloader fastboot 直刷 boot 链 7 件 + `fastboot flash super super.img` + 擦 userdata/metadata/misc。绕开 recovery、fastbootd、OTA 三个不确定环节，一次成功。[A]
+最终路径：bootloader fastboot 直刷 boot 链 7 件（vbmeta 无 flag）+ `fastboot flash super super.img`（单层稀疏）+ 擦 userdata/metadata。12-13 白天首次开机成功。
 
 ## 5. 已装包 ↔ 源码的关系
 
@@ -96,8 +99,9 @@ LineageOS 24 平台（Android 17, CP2A）           ← snapshot.xml 钉死 1241
 
 ## 6. 当前边界（还没通过的）
 
+- **已实测可用**：Wi-Fi 连接路由器并取得 DHCP 地址、SIM 识别（`gsm.sim.state=LOADED`）、系统声明指纹与 NFC（ese/uicc/hce）feature、常用 app 安装运行。[A：2026-12-13 真机 adb 核验]
 - 相机：基线包按作者设计剔除了 Vega/SenseTime 增强组件，出片与 HyperOS 有差距；12-13 的回补尝试未编译未验证。[A：边界确认；D：回补效果未知]
-- NFC 门禁 / 双卡 VoNR / 银行人脸：未在国行实际场景逐项回归。[C 未测]
+- NFC 门禁刷卡 / 双卡 VoNR 通话 / 微信支付与银行人脸：未在国行实际场景逐项回归。[C 未测]
 - 稳定性：无 72 小时以上连续使用记录。[未测]
 - 更新链路：A/B OTA sideload 的可靠性存疑（参见第 4 节），下次大版本更新建议直接重走 super.img 路径。[D]
 

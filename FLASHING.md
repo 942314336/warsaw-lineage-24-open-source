@@ -3,11 +3,15 @@
 适用：REDMI K90 Ultra（warsaw），BL 已解锁，国行 HyperOS 首刷 LineageOS。
 以下全部是 2026-12-11 晚在同一台机器上实测过的（证据等级 A，a/b 槽各走过一部分）。**别照抄别的机型的 recovery 流程，这台不一样。**
 
-## 你要知道的三个事实（先读）
+## 这台机器的五条铁律（先读，全是两个通宵换来的）
 
-1. **sideload 在这台机器上不可靠。** 我们的 recovery 能起、`Apply from ADB` 页面能进、「not a robot」滑条也划了，传输仍然四次在起步阶段断开。不要把它当唯一安装路径。
-2. **fastbootd 起不来，原厂系统下也起不来**（`fastboot reboot fastboot` 会落回 bootloader fastboot，`is-userspace: no`）。所有「刷逻辑分区必须进 fastbootd」的教程对这台无效。
-3. **首刷必须擦三个分区：`userdata`、`metadata`、`misc`。** 只擦 userdata 的话，misc 里残留的 recovery 指令加 /metadata 里的旧加密元数据会让所有启动路径弹回 fastboot（症状：7 镜像明明刷成功了，`fastboot continue` 报 ABL `Load Error`）。这不是镜像坏了。
+1. **vbmeta 不带 disable-flags 刷。** 全套自签镜像 + 原版 vbmeta（不加 `--disable-verity/--disable-verification` 之类的 flag）时，解锁态的 ABL 按描述符校验、放行 OKAY。第一轮失败就是因为带了 flag。[A，A/B/A 对照复证]
+2. **`super.img` 只用构建目录的单层稀疏原件。** 对已经稀疏的镜像再套一层 img2simg（双重稀疏）灌进去，liblp 读不出逻辑分区，症状是 logo 循环重启，跟镜像内容无关。别用中间转出来的 `super-sparse.img`。[A]
+3. **每次启动失败之后，先 `fastboot set_active a` 再做下一次尝试。** 失败若干次后 ABL 会把 slot a 标成不可引导，此后任何加载都报 Load Error——一整轮"镜像被拒"的假结论都是这个状态造成的。恢复动作：`set_active a`（必要时配擦/刷 misc）。[A]
+4. **sideload 在这台机器上不可靠。** recovery 能起、`Apply from ADB` 页面能进、「not a robot」滑条也划了，传输仍四次在起步阶段断开。不要把它当唯一安装路径。
+5. **fastbootd 起不来，原厂系统下也起不来**（`fastboot reboot fastboot` 落回 bootloader fastboot，`is-userspace: no`）。所有「刷逻辑分区必须进 fastbootd」的教程对这台无效。
+
+关于擦分区：首刷前擦 `userdata` + `metadata` 是必须的；`misc` 在卡状态时的补救动作是"刷入一个干净的带槽位 BCB"或擦除后由下一次 `set_active` 重建，两种都验证过能脱离 fastboot 循环。
 
 ## 最短可用路径（我们最终成功用的）
 
@@ -28,10 +32,10 @@ fastboot flash vbmeta_system vbmeta_system.img
 # 2. 整块超级分区（system/vendor/product/system_ext/odm/dlkm 全在里面）
 fastboot flash super       super.img        # 5.16 GB，约 5–10 分钟
 
-# 3. 三个清理动作（缺一个都可能卡 fastboot）
+# 3. 清理动作（卡状态时 misc 也擦；日常首刷前两个必须）
 fastboot erase userdata
 fastboot erase metadata
-fastboot erase misc
+fastboot erase misc          # 若之前卡过 fastboot 循环
 
 # 4. 启动
 fastboot reboot

@@ -10,7 +10,7 @@
 | flavor | `lineage_warsaw-userdebug`（对外发布前建议重出 `user`） |
 | 系统标识 | Android 17，`CP2A.260605.016 test-keys`，`ro.lineage.version=24.0-20261211-UNOFFICIAL-warsaw`（真机 getprop 核验） |
 | 设备 | REDMI K90 Ultra（warsaw），SM8750，M332BF |
-| 装机验证 | 同一台机器首刷成功并在使用（固件 OS4.0.8.0.XHPCNXM 基线） |
+| 装机验证 | 12-13 首次开机成功并在用（固件 OS4.0.8.0.XHPCNXM 基线）。当晚 adb 核验：Wi-Fi 已连网取得 DHCP、SIM `LOADED`、指纹/NFC feature 声明正常。首刷实际写入的引导链为**修正版**（无 flag vbmeta + 单层稀疏 super），与 rom-prep 里 12-11 的原始产物存在差异，正式发布前会重新出一套对齐的镜像清单 |
 
 ## 源码身份
 
