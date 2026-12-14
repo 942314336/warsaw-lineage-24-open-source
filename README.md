@@ -61,7 +61,7 @@ English: see [README.en.md](README.en.md).
 
 ## 1. 设备与来源
 
-设备：REDMI K90 Ultra（warsaw），SM8750，BL 已解锁。首刷前系统为 HyperOS **OS4.0.8.0.XHPCNXM**（production，无 root）。[A]
+设备：REDMI K90 Ultra（warsaw），SM8750，BL 已解锁。首刷前系统为 HyperOS **OS4.0.8.0.XHPCNXM**（production，已 root）。[A]
 
 上游源码：lrqtech 的三个仓库，公开分支 `lineage-24.0`，协调发布 tag `warsaw-20261027`。参考固件基线 **OS4.0.0.15.XHPCNXM**，构建 `17OS4.0.260920.220420124.QCPECN.S`（出处：设备树 `docs/PROVENANCE.md`）。lrqtech 本人声明该树**非官方**、未过 LineageOS 官方设备审核（`docs/OFFICIAL_SUPPORT.txt`）。
 
