@@ -40,7 +40,7 @@
 ## 下载渠道
 
 - **仓库地址（已定）**：https://github.com/942314336/warsaw-lineage-24-open-source
-- GitHub Releases（主渠道）：□ 发布时挂链（zip 4.1 GB 单文件限额内但国内下载慢；按 LEGAL-REVIEW，公开分发放源码+补丁+构建说明，二进制包以个人备份/自编译为主）
+- GitHub Releases（主渠道）：**已挂链** https://github.com/942314336/warsaw-lineage-24-open-source/releases/tag/warsaw-v1-20261214 —— 按 LEGAL-REVIEW 口径只发源码+补丁：`warsaw-v1-20261214-source.tar.gz`（34.9 MB，SHA-256 `bf9061a91f5e77779103a7f3bc7968105a2c2301111f82c272ca4c54c16d45d4`）+ 封存集 MANIFEST（45 文件全量哈希，img 不上传、供本机备份对账）+ LEGAL-REVIEW。可刷二进制整包等国内下载方案定了再挂（zip 4.1 GB 国内直下慢）。
 - SourceForge：□ 待定（uwuAOSP 同款，国内友好度中等）
 - 网盘：□ 待定（若发二进制包：补链接 + SHA256 一并公示）
 
