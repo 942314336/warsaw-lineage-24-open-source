@@ -37,10 +37,11 @@
 | zip / ota zip / super.img | WSL `/home/dong/android/lineage-warsaw/out/target/product/warsaw/` |
 | 可刷镜像 15 件（boot 链 7 + recovery + dlkm×2 + 逻辑分区 5） | Windows `draft-03ee223e-…/rom-prep/warsaw/images/`（哈希见 SHA256SUMS-images.txt） |
 
-## 下载渠道（发布时填）
+## 下载渠道
 
-- GitHub Releases：□ 待定（zip 4.1 GB，单文件限额内但国内下载慢）
+- **仓库地址（已定）**：https://github.com/942314336/warsaw-lineage-24-open-source
+- GitHub Releases（主渠道）：□ 发布时挂链（zip 4.1 GB 单文件限额内但国内下载慢；按 LEGAL-REVIEW，公开分发放源码+补丁+构建说明，二进制包以个人备份/自编译为主）
 - SourceForge：□ 待定（uwuAOSP 同款，国内友好度中等）
-- 网盘：□ 待定（补链接 + SHA256 一并公示）
+- 网盘：□ 待定（若发二进制包：补链接 + SHA256 一并公示）
 
 发布检查单（12-13 深夜更新）：把调试链的修复固化回源码树（音频 sku、sepolicy、`pixel_pitch` overlay、FD 回补、风扇 Settings 页、Aperture/MiuiCamera 取舍、可选 KernelSU）→ **重出二版整包**（user 变体）→ 快充问题定案 → 门禁止刷/通话/银行回归 → 本目录四份文档终审 → 渠道挂链 → 酷安/XDA 发帖。

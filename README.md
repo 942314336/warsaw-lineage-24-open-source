@@ -1,6 +1,6 @@
 # LineageOS 24 on REDMI K90 Ultra（warsaw）—— 一台国行机器的自编与首刷记录
 
-English: 待同步。
+English: see [README.en.md](README.en.md).
 
 这不是一份 ROM 介绍，是「我们从零把 LineageOS 24 在 K90 Ultra 上编出来并刷进手机」这件事的完整交代：源码身份、构建环境、踩过的坑、实际走通的刷机路径、产物哈希，以及现在还没通过的东西。
 
@@ -32,6 +32,8 @@ English: 待同步。
 | 文件 | 内容 |
 | --- | --- |
 | `README.md` | 本文件 |
+| `README.en.md` | 英文版摘要 |
+| `LICENSE` | Apache-2.0（本仓库文档与补丁；blob 例外，见 LICENSE-NOTES） |
 | `STATUS.md` | 功能状态的大白话记录：我们加的增强 · 能用的 · 修好的 19 项（含哪些已焊进系统、哪些待固化） · 还不行的 |
 | `BUILD.md` | 从 snapshot.xml 复现整包（含环境要求与国内镜像坑） |
 | `FLASHING.md` | 实际走通的刷机路径与三次翻车记录 |
