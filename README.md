@@ -36,13 +36,15 @@ English: see [README.en.md](README.en.md).
 | `README.md` | 本文件 |
 | `README.en.md` | 英文版摘要 |
 | `LICENSE` | Apache-2.0（本仓库文档与补丁；blob 例外，见 LICENSE-NOTES） |
+| `NOTICE` | 第三方归属清单（上游仓库、GKI 预编译件、商标使用声明） |
+| `scripts/` | 校验/对账小工具（`verify-checksums.sh`：仓库哈希 + 发布集 45 文件 MANIFEST 对账） |
 | `STATUS.md` | 功能状态的大白话记录：我们加的增强 · 能用的 · 修好的 20 项（含哪些已焊进系统、哪些待固化） · 还不行的 |
 | `BUILD.md` | 从 snapshot.xml 复现整包（含环境要求与国内镜像坑） |
 | `FLASHING.md` | 实际走通的刷机路径与三次翻车记录 |
 | `LICENSE-NOTES.md` | 许可与署名：哪些代码什么证，哪些是小米专有二进制 |
 | `source/snapshot.xml` | 源码快照（SHA-256 `6687e3b5…`，见 release/SHA256SUMS） |
 | `patches/20261213/` | WIP 未提交改动：两棵树的工作区 diff + 需回补的相机 blob（约 50 MB）；`agent-reports/` 为快充认证链与屏下光感两份逆向定案报告及配套对比报告 |
-| `release/` | 成品包信息：SHA256SUMS、RELEASE-INFO |
+| `release/` | 成品包信息：SHA256SUMS、RELEASE-INFO、每期发布说明（`NOTES-<版本>-<日期>.md`，当前为 `NOTES-24.0-20261214.md`） |
 
 ## 时间线
 

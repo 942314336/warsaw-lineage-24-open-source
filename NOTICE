@@ -1,0 +1,26 @@
+NOTICE — attribution and third-party terms
+==========================================
+
+This repository documents and patches a LineageOS 24 build for the
+Chinese-market REDMI K90 Ultra (codename "warsaw").
+
+Upstream code (not contained in this repo, terms kept by their owners):
+  - device / vendor / kernel trees: lrqtech, GitHub
+    android_{device,vendor,kernel}_xiaomi_warsaw_lineage24, branch
+    lineage-24.0, coordination tag warsaw-20261027 (see each repo's
+    LICENSE/NOTICE/PROVENANCE).
+  - LineageOS platform (Apache-2.0) and Android Open Source Project.
+  - GKI kernel + 78 prebuilt signed vendor modules shipped inside the
+    vendor tree (Qualcomm/Google terms; not redistributed here).
+
+Binary blobs referenced under patches/*/blobs/ are proprietary Xiaomi
+components extracted from stock firmware OS4.0.8.0.XHPCNXM; they are
+listed and hashed here but are NOT licensed for redistribution — users
+extract them from their own device's stock firmware.
+
+Documentation, diffs and scripts in this repository: Apache-2.0,
+Copyright 942314336 (see LICENSE).
+
+"LineageOS" is a trademark of its respective owner and is used here
+only to describe compatibility. This project is not affiliated with
+or endorsed by LineageOS or Xiaomi.
