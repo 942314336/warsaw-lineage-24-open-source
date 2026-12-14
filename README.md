@@ -56,7 +56,7 @@ English: see [README.en.md](README.en.md).
 | 12-13 白天 | 重刷/清数据后出现「无限转圈」：查明 `format` ≠ `erase`（erase 只清标记，旧包数据导致 PMS 安装器崩溃假象）；adbd 免授权被 `/system_ext/etc/build.prop` 的 `ro.adb.secure=1` 顶掉（用 init_boot 的 force_debuggable 机制绕过）；晚间 strace 定位真卡点=音频 `vendor.sku` 属性为空（第 6 条结论），修复后冷启动 20 秒开机 |
 | 12-13 傍晚 | 相机崩溃定案（FD 链退役，第 7 条结论）；overlay 验证通过后以 super-p1 永久写入；BSG 谷歌相机装上可拍；43 项无人值守验收 PASS 36/FAIL 0 |
 | 12-13 晚 ~ 深夜 | 干净内核 + stock OS4.0.8 dtbo 刷入（快充排查 A/B）；KernelSU Next 集成（ABI 零变化）；风扇做成 Settings 内置页（六档/游戏加速/充电与夜间静音，super-p3）；锁屏指纹图标 `pixel_pitch` 缺失修复；Edge/应用宝安装。本开源目录当晚整理生成（快照 22:10） |
-| 12-14 凌晨 ~ 上午 | 指纹修复随 super-p3（`c4851dc2`）焊进系统；KSU 管理器图标系误判（实际正常）；**发布集 `warsaw-v1-20261214` 封备**（45 文件校验全过）+ 法务自查 LEGAL-REVIEW；两大坑收敛定界——快充：AP 侧（内核 config/模块/vendor/系统组件/dtbo）全部实测排除；自动亮度：屏下光感的厂商算法分支拒收 display info（`display info won't handle`），自动亮度暂关、手动 120 顶；一夜 ABL 刷写卡死的物理恢复走通（长按电源 + recover-release.sh） |
+| 12-14 凌晨 ~ 上午 | 指纹修复随 super-p3（`c4851dc2`）焊进系统；KSU 管理器图标系误判（实际正常）；**发布集 `warsaw-v1-20261214` 封备**（45 文件校验全过）+ 发放办法备忘 LEGAL-REVIEW；两大坑收敛定界——快充：AP 侧（内核 config/模块/vendor/系统组件/dtbo）全部实测排除；自动亮度：屏下光感的厂商算法分支拒收 display info（`display info won't handle`），自动亮度暂关、手动 120 顶；一夜 ABL 刷写卡死的物理恢复走通（长按电源 + recover-release.sh） |
 | 12-14 下午 | 两条逆向报告落地（`agent-reports/{pd-auth-chain-re,als-citsensor-re}.md` 等四份，在本仓 `patches/20261213/agent-reports/`）。**自动亮度治好**：定案 CWB 面板亮度喂数缺失 → 设备树开 `vendor.display.enable_cwb_notify_sensor=1` → 重建 odm/super（`1d049637`）+ 重签 vbmeta（`1f43d7e1`）14:52 刷入 → 14:59 lux 恢复、自动亮度启用。**快充终裁（E1/E2）**：batterysecret 判据伪装成功但 ADSP 对 AP 驱动零应答；TEE 嫌疑解除（电量计密钥）；发现"原厂 system"对照素材错用自建 → p5 对照包（stock boot+stock vendor）备好未刷，真 MIUI 对照待 E 盘 |
 
 ## 1. 设备与来源

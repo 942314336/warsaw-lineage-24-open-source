@@ -21,7 +21,7 @@
 | --- | --- |
 | images | `super.img`（p3，`c4851dc2`，含相机 FD 修复/风扇页/Aperture/指纹修复）、`vbmeta_system.img`（`342489ae`）、`vbmeta.img`（干净重签版 `042122e1`）、`boot.img`（KernelSU 内核 `e7ab2936`）、`init_boot.img`（`a701033b`，音频 sku + adb 修复）、vendor_boot / dtbo（stock OS4.0.8）/ pvmfw / recovery、`images/device/`（实机 dd 全量分区备份） |
 | source | 设备树完整快照 tar、vendor 元数据（不含 5.2 GB 闭源 blob，符合开源口径）、frameworks_base/Settings/device 树上游 diff、内核来源说明（上游仓 + base commit `c4127a25` + 构建目标 + KernelSU patch） |
-| LEGAL-REVIEW.md | 法务自查（非法律意见）：二进制 img 含小米/高通闭源 blob，**公开分发建议只发源码+补丁**、blob 由用户自提取；GPLv2 内核源码义务已履行；对外名建议去商标化（如 `warsaw-aosp-<date>`），"LineageOS" 仅描述兼容 |
+| LEGAL-REVIEW.md | 发放办法备忘（内部工作记录）：img 里混着小米/高通私有驱动，**公开就只发源码+补丁**、私有件由用户从自己机器的原厂包提取；内核是我们重编的，源码与改动已附上；对外名走中性（如 `warsaw-aosp-<date>`），"LineageOS" 只在描述兼容时提 |
 
 ## 源码身份
 
@@ -40,7 +40,7 @@
 ## 下载渠道
 
 - **仓库地址（已定）**：https://github.com/942314336/warsaw-lineage-24-open-source
-- GitHub Releases（主渠道）：**已挂链** https://github.com/942314336/warsaw-lineage-24-open-source/releases/tag/warsaw-v1-20261214 —— 按 LEGAL-REVIEW 口径只发源码+补丁：`warsaw-v1-20261214-source.tar.gz`（34.9 MB，SHA-256 `bf9061a91f5e77779103a7f3bc7968105a2c2301111f82c272ca4c54c16d45d4`）+ 封存集 MANIFEST（45 文件全量哈希，img 不上传、供本机备份对账）+ LEGAL-REVIEW。可刷二进制整包等国内下载方案定了再挂（zip 4.1 GB 国内直下慢）。
+- GitHub Releases（主渠道）：**已挂链** https://github.com/942314336/warsaw-lineage-24-open-source/releases/tag/warsaw-v1-20261214 —— 只发源码+补丁（img 里混着私有驱动，刷机的人本来就自取原厂）：`warsaw-v1-20261214-source.tar.gz`（34.9 MB，SHA-256 `bf9061a91f5e77779103a7f3bc7968105a2c2301111f82c272ca4c54c16d45d4`）+ 封存集 MANIFEST（45 文件全量哈希，img 不上传、供本机备份对账）+ 发放办法备忘。可刷二进制整包等国内下载方案定了再挂（zip 4.1 GB 国内直下慢）。
 - SourceForge：□ 待定（uwuAOSP 同款，国内友好度中等）
 - 网盘：□ 待定（若发二进制包：补链接 + SHA256 一并公示）
 
