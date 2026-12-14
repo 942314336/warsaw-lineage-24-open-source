@@ -13,6 +13,11 @@
 - **`libvega_common_ecd.so` 重复的疑点解除**：与 stock 对比确认原厂就是两个逐字节相同的文件，不是复制错误（下方"已知可疑点"段按此作废）。
 - 本快照**未包含**的后续修复：音频 `ro.boot.product.vendor.sku=sun`、SystemUI overlay `pixel_pitch=56.8`（锁屏指纹图标）、`/sys/devices/virtual/thermal` 读取 + sepolicy、KernelSU 内核集成。这些以设备树 diff 另行导出后再收进来。
 
+## 12-14 下午更新（A 实测）
+
+- **新增一项设备树未提交改动：`configs/sensors/sensors.mk` +1 行 `vendor.display.enable_cwb_notify_sensor=1`**——自动亮度修复（根因链与验证见 `agent-reports/als-citsensor-re.md` 和 README 结论 8）。已随 odm 重建刷入实机验证，重出二版包时随其他 WIP 一并提交。
+- 本目录新增 `agent-reports/` 四份：快充认证链终裁（`pd-auth-chain-re.md`，含 E1/E2 实测与素材更正）、屏下光感逆向（`als-citsensor-re.md`）、内核 PD 配置对比（`kernel-pd-diff.md`，顶部有更正标注）、光感首轮逆向（`als-vsync-reverse.md`）。
+
 ## 与已装包的关系
 
 已装机的是 2026-12-11 19:45 的包；这些改动全部晚于它，**没有进过任何编译产物**。别把它们当成手机上的功能。
