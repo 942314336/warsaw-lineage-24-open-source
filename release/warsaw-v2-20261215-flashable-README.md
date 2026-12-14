@@ -15,8 +15,17 @@
 | vbmeta_system.img | vbmeta_system |
 | super.img | super（整块超级分区，约 5G，普通数据线 2 分钟左右） |
 | recovery.img | recovery（可选，日常用不到） |
+| flash.bat | **Windows 一键刷**：手机进 fastboot 后双击就行，全程有提示 |
+| flash.sh | Linux/macOS 一键刷（`sudo ./flash.sh`） |
+| tool/ | Windows 用的 fastboot.exe + USB 接口库（脚本自动调用，不用单独装 SDK） |
 | FLASHING.md | 完整刷机说明（十条铁律都在里面，动手前通读一遍） |
 | SHA256SUMS.txt | 全部文件的 SHA-256 校验值 |
+
+## 懒人路线
+
+Windows：解压 → 手机关机按 音量下+电源 进 fastboot → 双击 `flash.bat` → 两次回车确认 → 等它刷完自动重启。首次开机 2-3 分钟。
+
+下面是手动流程（Linux/macOS 或想自己盯着刷的）。
 
 ## 快速刷机顺序（细节以 FLASHING.md 为准）
 

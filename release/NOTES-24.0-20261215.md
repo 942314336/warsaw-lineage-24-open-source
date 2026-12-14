@@ -4,7 +4,7 @@
 
 ## 内容
 
-8 件可刷镜像（boot 链 7 件 + super）+ recovery.img + FLASHING.md + 包内说明 + SHA256SUMS.txt。
+8 件可刷镜像（boot 链 7 件 + super）+ recovery.img + FLASHING.md + 包内说明 + SHA256SUMS.txt，外加**一键刷机脚本**：`flash.bat`（Windows，双击跑，附赠 `tool/` 里的 fastboot.exe + USB 库，用户不用自己装 SDK）和 `flash.sh`（Linux/macOS）。
 位置：`rom-prep/warsaw/release/warsaw-v2-20261215-flashable/`，压缩包 `warsaw-v2-20261215-flashable.zip`（哈希见同目录 `.sha256`）。
 
 ## 相对 v1 的唯一功能变化
