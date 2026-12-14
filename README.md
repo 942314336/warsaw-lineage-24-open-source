@@ -13,7 +13,9 @@ English: see [README.en.md](README.en.md).
 5. **源码树里有未提交的工作区改动**（风扇服务重写、相机 Vega/FD 组件回补，约 1400 行），产生于 2026-12-13。**12-13 深夜这两个方向都已落地进手机**（相机以 P1 方案永久刷入、风扇以 Settings 内置页刷入），见 `patches/20261213/WIP-NOTE.md` 的更新段。改动仍不在 20261211 原始包里。[A 实测]
 6. **12-13 白天出现的「无限转圈」卡开机已定案修复**：`ro.boot.product.vendor.sku` 为空 → `libar-pal` 找错音频配置路径 → 音频 HAL 启动即崩 → audioserver 死 → system_server 的 AudioService 卡 65 秒 → Watchdog 反复杀 system_server。修复 = 该属性设为 `sun`（现在写死在调试 init_boot 里，尚待固化进设备树 bootconfig）。[A：strace 抓到 ENOENT 实证]
 7. **相机「无法连接到相机」已根治**：作者把小米 FD 链整条退役（删 `com.mi.node.fd.so`/libvega/模型），usecase 表仍挂 FD 节点 → 回退高通 CDK 节点协商失败 → 配置预览流时 SIGABRT 整个 camera provider。修复 = 把 stock ODM 的 6 项文件放回（super-p1 永久写入），重启稳定；BSG 谷歌相机移植版实测可拍。[A 实测]
-8. **发布集 `warsaw-v1-20261214` 已封备（12-14），设备状态与它逐字节一致**：干净内核 + KernelSU Next v3.4.2（导出符号 CRC 零变化，管理器图标此前"消失"系误判）、stock OS4.0.8 dtbo、风扇 Settings 页、相机 FD 修复、指纹 `pixel_pitch` 修复，45 文件哈希校验全过；发布走「只发源码+补丁、blob 用户自提取」口径（LEGAL-REVIEW 自查）。43 项验收 PASS 36 / FAIL 0。两个未结案坑均已定界：**快充**卡在 ADSP PD 固件 + TEE 设备证书（AP 侧全排除，换原厂内核/换 vendor 分区均无效）；**自动亮度**卡在屏下光感的厂商算法丢弃 display info（自动亮度暂关、手动顶）。[A 实测]
+8. **发布集 `warsaw-v1-20261214` 上午封备（45 文件校验全过、只发源码+补丁口径），下午手机上换过一次修复包**：干净内核 + KernelSU Next v3.4.2（导出符号 CRC 零变化，管理器图标此前"消失"系误判）、stock OS4.0.8 dtbo、风扇 Settings 页、相机 FD 修复、指纹 `pixel_pitch` 修复；43 项验收 PASS 36 / FAIL 0。下午两件事：
+   - **自动亮度已修复**：屏下光感算法需要显示栈喂"面板自身亮度"数据（CWB 通知，12-14 逆向定案：`citsensorservice` 的 `display info won't handle` 是稀疏记录全 -1 拒收，stock 由显示组件喂、Lineage 无人喂）。修法 = ODM 显示配置打开原厂开关 `vendor.display.enable_cwb_notify_sensor=1`（设备树 `configs/sensors/sensors.mk`，未提交段）。重建 odm 重打 super（`1d049637`）+ 重签 vbmeta（`1f43d7e1`）14:52 刷入，14:59 实测 `dbv:1041,lux:106.4…` 正常滚动、`mAmbientLux` 更新、自动亮度开启在用。二版发布包重出时带上。[A 实测]
+   - **快充定界再深一层**：逆向实证 dmesg"2ms 判负"是 `batterysecret` 自撤（谓词 `is_pd_adapter=="false"` 短路，ADSP 根本没参与那次握手）；bind-mount 伪装判据后 batterysecret 确实 kick 认证、但 **ADSP 的 mca PD-auth/UVDM 引擎对 AP 全部驱动零应答**（VDM 命令状态槽恒 `0,Null`、verify_process 保持不被清、连 `is not support` 日志都没有；glink 通道本身活）。TEE/设备证书嫌疑解除——适配器认证走 bq27z561 电量计出厂密钥（NVRAM 在位），不经 TEE。**更正**：此前"原厂 system 无认证组件"的对照素材实为我方自建（vmix），真 MIUI system 未比对，MIUI 系统层触发者假设恢复。剩余变量两个：ADSP 固件内部策略（对照包 p5=stock boot+stock vendor+我方 system 已备好未刷）或 MIUI system 触发。[A 实测]
 
 ## 本文用词
 
@@ -34,12 +36,12 @@ English: see [README.en.md](README.en.md).
 | `README.md` | 本文件 |
 | `README.en.md` | 英文版摘要 |
 | `LICENSE` | Apache-2.0（本仓库文档与补丁；blob 例外，见 LICENSE-NOTES） |
-| `STATUS.md` | 功能状态的大白话记录：我们加的增强 · 能用的 · 修好的 19 项（含哪些已焊进系统、哪些待固化） · 还不行的 |
+| `STATUS.md` | 功能状态的大白话记录：我们加的增强 · 能用的 · 修好的 20 项（含哪些已焊进系统、哪些待固化） · 还不行的 |
 | `BUILD.md` | 从 snapshot.xml 复现整包（含环境要求与国内镜像坑） |
 | `FLASHING.md` | 实际走通的刷机路径与三次翻车记录 |
 | `LICENSE-NOTES.md` | 许可与署名：哪些代码什么证，哪些是小米专有二进制 |
 | `source/snapshot.xml` | 源码快照（SHA-256 `6687e3b5…`，见 release/SHA256SUMS） |
-| `patches/20261213/` | WIP 未提交改动：两棵树的工作区 diff + 需回补的相机 blob（约 50 MB） |
+| `patches/20261213/` | WIP 未提交改动：两棵树的工作区 diff + 需回补的相机 blob（约 50 MB）；`agent-reports/` 为快充认证链与屏下光感两份逆向定案报告及配套对比报告 |
 | `release/` | 成品包信息：SHA256SUMS、RELEASE-INFO |
 
 ## 时间线
@@ -54,7 +56,8 @@ English: see [README.en.md](README.en.md).
 | 12-13 白天 | 重刷/清数据后出现「无限转圈」：查明 `format` ≠ `erase`（erase 只清标记，旧包数据导致 PMS 安装器崩溃假象）；adbd 免授权被 `/system_ext/etc/build.prop` 的 `ro.adb.secure=1` 顶掉（用 init_boot 的 force_debuggable 机制绕过）；晚间 strace 定位真卡点=音频 `vendor.sku` 属性为空（第 6 条结论），修复后冷启动 20 秒开机 |
 | 12-13 傍晚 | 相机崩溃定案（FD 链退役，第 7 条结论）；overlay 验证通过后以 super-p1 永久写入；BSG 谷歌相机装上可拍；43 项无人值守验收 PASS 36/FAIL 0 |
 | 12-13 晚 ~ 深夜 | 干净内核 + stock OS4.0.8 dtbo 刷入（快充排查 A/B）；KernelSU Next 集成（ABI 零变化）；风扇做成 Settings 内置页（六档/游戏加速/充电与夜间静音，super-p3）；锁屏指纹图标 `pixel_pitch` 缺失修复；Edge/应用宝安装。本开源目录当晚整理生成（快照 22:10） |
-| 12-14 凌晨 ~ 上午 | 指纹修复随 super-p3（`c4851dc2`）焊进系统；KSU 管理器图标系误判（实际正常）；**发布集 `warsaw-v1-20261214` 封备**（45 文件校验全过）+ 法务自查 LEGAL-REVIEW；两大坑收敛定界——快充：AP 侧（内核 config/模块/vendor/系统组件/dtbo）全部实测排除，门控=ADSP PD 固件 + TEE 设备证书；自动亮度：屏下光感的厂商算法分支拒收 display info（`display info won't handle`），自动亮度暂关、手动 120 顶；一夜 ABL 刷写卡死的物理恢复走通（长按电源 + recover-release.sh） |
+| 12-14 凌晨 ~ 上午 | 指纹修复随 super-p3（`c4851dc2`）焊进系统；KSU 管理器图标系误判（实际正常）；**发布集 `warsaw-v1-20261214` 封备**（45 文件校验全过）+ 法务自查 LEGAL-REVIEW；两大坑收敛定界——快充：AP 侧（内核 config/模块/vendor/系统组件/dtbo）全部实测排除；自动亮度：屏下光感的厂商算法分支拒收 display info（`display info won't handle`），自动亮度暂关、手动 120 顶；一夜 ABL 刷写卡死的物理恢复走通（长按电源 + recover-release.sh） |
+| 12-14 下午 | 两条逆向报告落地（`agent-reports/{pd-auth-chain-re,als-citsensor-re}.md` 等四份，在本仓 `patches/20261213/agent-reports/`）。**自动亮度治好**：定案 CWB 面板亮度喂数缺失 → 设备树开 `vendor.display.enable_cwb_notify_sensor=1` → 重建 odm/super（`1d049637`）+ 重签 vbmeta（`1f43d7e1`）14:52 刷入 → 14:59 lux 恢复、自动亮度启用。**快充终裁（E1/E2）**：batterysecret 判据伪装成功但 ADSP 对 AP 驱动零应答；TEE 嫌疑解除（电量计密钥）；发现"原厂 system"对照素材错用自建 → p5 对照包（stock boot+stock vendor）备好未刷，真 MIUI 对照待 E 盘 |
 
 ## 1. 设备与来源
 
@@ -114,12 +117,13 @@ LineageOS 24 平台（Android 17, CP2A）           ← snapshot.xml 钉死 1241
 - 相机：预览/前后切换/拍照/录像全部通过，谷歌相机（BSG MGC 9.8.102 V7）可用；FD 修复已永久写入 ROM
 - 蜂窝（联通 NR_SA 在服）、Wi-Fi、蓝牙、NFC（mState=on）、GPS 注册、87 传感器、红外节点
 - 风扇 Settings 页六档 + 自动曲线实测生效；**指纹与人脸已录入并实际解锁正常（12-14 机主实测）**；麦克风（录像带 AAC 音轨）
+- **自动亮度正常工作（12-14 下午修复）**：ODM 打开 `vendor.display.enable_cwb_notify_sensor=1` 后 boledalgo 恢复 `dbv/lux` 输出、`mAmbientLux` 正常更新、自动亮度模式在用；修复原理与根因链见 README 结论 8 与 `patches/20261213/agent-reports/als-citsensor-re.md`
 - 应用安装正常（应用宝、Edge、京东/淘宝/支付宝等已装；系统无 GMS）
 
 **还没通过 / 没结案**：
 
-- **100W 原装快充**：PD 协商正常（`type=USB_PD`）但小米适配器认证 `pd_verifed=0`、`adapter_svid=0000`，实际 5V（充电头约 8W）。12-14 已排除：内核 config（逐行 diff 仅差 KUNIT/KSU/勘误）、原厂内核实测同败、vendor 分区换原厂无变化、vendor_dlkm 394 模块逐字节同、原厂 system 无小米认证组件可搬。**门控收敛到 ADSP PD 固件 + TEE 设备证书**（`batterysecret` 2–5ms 即放弃，ADSP 未发 Discover Identity），认证链逆向进行中。[A 排除项全实测；D ADSP/TEE 归因]
-- **自动亮度**：屏下光感 raw 通道正常、processed lux 通道冻结（280.5 或 0.0）；换原厂 vendor HAL 后 lux 数值合理但仍不随遮挡变。真机制：`citsensorservice`/`libsensor-boledalgo` 需把屏幕自发光分量从读数里减掉，其实测每次打 `display info won't handle` 丢弃输入、不做 lux 计算；非 SELinux、非配置缺失。当前自动亮度关闭、手动 120；算法分支逆向进行中。[A]
+- **100W 原装快充（12-14 下午定界后仍开着，唯一未解项）**：PD 协商正常（`type=USB_PD`、`PD PD_PPS`，partner 能力 20V/3.25A 可见），但小米厂商认证从未发生（`adapter_svid=0000`、`request_vdm_cmd="0,Null"`、`pd_verifed=0`），实际 5V/1.59A（充电头约 8W）。12-14 全天实测定界：内核 config 零差异（仅 KUNIT/KSU/勘误）、原厂内核实测同败、vendor 分区换原厂无变化、vendor_dlkm 394 模块逐字节同；E1 探针=ADSP 对合法 VDM 格式零反应；E2 伪装 `is_pd_adapter` 判据（bind-mount sysfs 文件可行）→ batterysecret 正常 kick（verify_process 保持 1、等待态）但 **ADSP 引擎始终不应答**，拔插复测与强制复跑判据全阴。**TEE 嫌疑解除**（适配器摘要认证走 bq27z561 电量计 NVRAM 出厂密钥，不经 TEE；authsecretd/mrmd 在位、lazy HAL stopped 属正常态）。剩余两变量：① ADSP 固件内部策略（dsp 分区未动过；对照包 p5=stock boot+stock vendor+我方 system 已构建未刷）；② **真 MIUI system 的触发者**（此前"原厂 system"对照素材错用自建，假设恢复；E 盘离线待验）。取证下一档：刷 p5 / 全 stock 实测 MIUI 下 `verified` 是否为 1 / 起 diag 抓 ADSP 日志。[A 实测；证据链 `patches/20261213/agent-reports/pd-auth-chain-re.md`]
+- ~~自动亮度~~：**12-14 下午已修复**（移入上一节）。根因：`citsensorservice` 内静态链入的 boledalgo 需要显示栈经 binder 喂面板亮度/power-state（CWB 通知），Lineage 无喂数方 → 稀疏记录全 -1 → `display info won't handle` 拒收、lux 冻结；修法=原厂开关一个（见结论 8）。
 - 设备树提交仍未整理：全部修复目前以**发布集镜像 + patches diff** 形态封存（重编可复现），但尚未形成干净的 upstream-style commit 序列。[A]
 - ~~KernelSU 管理器图标缺失~~：12-14 复查系误判，App 正常打开、图标在抽屉里；root 功能验收仍未做。[A]
 - 需人工回归：耳机/USB 音频、通话、无线充、门禁止刷、银行人脸与支付（指纹/人脸录入与解锁已实测正常，见上）。[C 未测]

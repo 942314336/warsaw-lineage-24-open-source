@@ -11,11 +11,11 @@
 | 系统标识 | Android 17，`CP2A.260605.016 test-keys`，`ro.lineage.version=24.0-20261211-UNOFFICIAL-warsaw`（真机 getprop 核验） |
 | 设备 | REDMI K90 Ultra（warsaw），SM8750，M332BF |
 | 装机验证 | 12-13 首次开机成功；当晚状态已远超本包（见下）。首刷实际写入的引导链为**修正版**（无 flag vbmeta + 单层稀疏 super），与 rom-prep 里 12-11 的原始产物存在差异 |
-| 设备现状（12-13 深夜） | 手机上跑的已是调试迭代链，不再是本包：boot=KernelSU Next 内核（`e7ab2936`，干净构建非作者 dirty 版）、init_boot=修复版（音频 `vendor.sku=sun` + adb 免授权机制）、dtbo=**stock OS4.0.8**（快充参数表）、super=p3 系列（相机 FD 链永久修复 + Aperture 内置 + MiuiCamera 移除 + 风扇 Settings 页 + 指纹 `pixel_pitch` 修复）、vbmeta 与各描述符互匹配。43 项验收 PASS 36/FAIL 0；唯一硬伤：100W 原装快充认证未过 |
+| 设备现状（12-14 下午） | boot=KernelSU Next 内核（`e7ab2936`，干净构建）、init_boot=修复版（音频 `vendor.sku=sun` + adb 免授权）、dtbo=**stock OS4.0.8**、super=**p3 重制版（`1d049637…`，odm 新增 `vendor.display.enable_cwb_notify_sensor=1` 修自动亮度）**、vbmeta=**`1f43d7e1…`（与新 super 匹配，dtbo 描述符=stock）**。上午封备的 warsaw-v1-20261214 与本包的差异仅此一个 odm 属性；二版发布集按同流程重出即可。43 项验收 PASS 36/FAIL 0；唯一硬伤：100W 原装快充认证未过（12-14 下午定界：ADSP 对 AP 驱动零应答，见 README 结论 8） |
 
 ## 发布集 warsaw-v1-20261214（12-14 封备，发布以此为准）
 
-位置：构建工作区 `rom-prep/warsaw/release/warsaw-v1-20261214/`（5.4 GB，45 文件，`sha256sum -c MANIFEST.sha256` 45/45 通过）。设备上跑的镜像与该集逐字节一致。
+位置：构建工作区 `rom-prep/warsaw/release/warsaw-v1-20261214/`（5.4 GB，45 文件，`sha256sum -c MANIFEST.sha256` 45/45 通过）。**注（12-14 下午）：该封备口径保持到当天上午；下午手机上换入自动亮度修复版（super `1d049637…` + vbmeta `1f43d7e1…`，改动=odm 显示属性一行，设备树 `configs/sensors/sensors.mk` 未提交段）。二版发布集重出时纳入即可，其余 43 文件不变。**
 
 | 内容 | 明细 |
 | --- | --- |
@@ -44,4 +44,4 @@
 - SourceForge：□ 待定（uwuAOSP 同款，国内友好度中等）
 - 网盘：□ 待定（若发二进制包：补链接 + SHA256 一并公示）
 
-发布检查单（12-13 深夜更新）：把调试链的修复固化回源码树（音频 sku、sepolicy、`pixel_pitch` overlay、FD 回补、风扇 Settings 页、Aperture/MiuiCamera 取舍、可选 KernelSU）→ **重出二版整包**（user 变体）→ 快充问题定案 → 门禁止刷/通话/银行回归 → 本目录四份文档终审 → 渠道挂链 → 酷安/XDA 发帖。
+发布检查单（12-14 下午更新）：把调试链的修复固化回源码树（音频 sku、sepolicy、`pixel_pitch` overlay、FD 回补、风扇 Settings 页、Aperture/MiuiCamera 取舍、可选 KernelSU、**自动亮度 CWB 开关（已在设备树未提交段，重出时一并提交）**）→ **重出二版整包**（user 变体）→ 快充两个对照实验收口（p5 对照刷一次；E 盘回来跑全 stock 对照，实测 MIUI 下 `verified`）→ 门禁止刷/通话/银行回归 → 本目录四份文档终审 → 渠道挂链 → 酷安/XDA 发帖。
