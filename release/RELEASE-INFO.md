@@ -10,7 +10,18 @@
 | flavor | `lineage_warsaw-userdebug`（对外发布前建议重出 `user`） |
 | 系统标识 | Android 17，`CP2A.260605.016 test-keys`，`ro.lineage.version=24.0-20261211-UNOFFICIAL-warsaw`（真机 getprop 核验） |
 | 设备 | REDMI K90 Ultra（warsaw），SM8750，M332BF |
-| 装机验证 | 12-13 首次开机成功并在用（固件 OS4.0.8.0.XHPCNXM 基线）。当晚 adb 核验：Wi-Fi 已连网取得 DHCP、SIM `LOADED`、指纹/NFC feature 声明正常。首刷实际写入的引导链为**修正版**（无 flag vbmeta + 单层稀疏 super），与 rom-prep 里 12-11 的原始产物存在差异，正式发布前会重新出一套对齐的镜像清单 |
+| 装机验证 | 12-13 首次开机成功；当晚状态已远超本包（见下）。首刷实际写入的引导链为**修正版**（无 flag vbmeta + 单层稀疏 super），与 rom-prep 里 12-11 的原始产物存在差异 |
+| 设备现状（12-13 深夜） | 手机上跑的已是调试迭代链，不再是本包：boot=KernelSU Next 内核（`e7ab2936`，干净构建非作者 dirty 版）、init_boot=修复版（音频 `vendor.sku=sun` + adb 免授权机制）、dtbo=**stock OS4.0.8**（快充参数表）、super=p3 系列（相机 FD 链永久修复 + Aperture 内置 + MiuiCamera 移除 + 风扇 Settings 页 + 指纹 `pixel_pitch` 修复）、vbmeta 与各描述符互匹配。43 项验收 PASS 36/FAIL 0；唯一硬伤：100W 原装快充认证未过 |
+
+## 发布集 warsaw-v1-20261214（12-14 封备，发布以此为准）
+
+位置：构建工作区 `rom-prep/warsaw/release/warsaw-v1-20261214/`（5.4 GB，45 文件，`sha256sum -c MANIFEST.sha256` 45/45 通过）。设备上跑的镜像与该集逐字节一致。
+
+| 内容 | 明细 |
+| --- | --- |
+| images | `super.img`（p3，`c4851dc2`，含相机 FD 修复/风扇页/Aperture/指纹修复）、`vbmeta_system.img`（`342489ae`）、`vbmeta.img`（干净重签版 `042122e1`）、`boot.img`（KernelSU 内核 `e7ab2936`）、`init_boot.img`（`a701033b`，音频 sku + adb 修复）、vendor_boot / dtbo（stock OS4.0.8）/ pvmfw / recovery、`images/device/`（实机 dd 全量分区备份） |
+| source | 设备树完整快照 tar、vendor 元数据（不含 5.2 GB 闭源 blob，符合开源口径）、frameworks_base/Settings/device 树上游 diff、内核来源说明（上游仓 + base commit `c4127a25` + 构建目标 + KernelSU patch） |
+| LEGAL-REVIEW.md | 法务自查（非法律意见）：二进制 img 含小米/高通闭源 blob，**公开分发建议只发源码+补丁**、blob 由用户自提取；GPLv2 内核源码义务已履行；对外名建议去商标化（如 `warsaw-aosp-<date>`），"LineageOS" 仅描述兼容 |
 
 ## 源码身份
 
@@ -32,4 +43,4 @@
 - SourceForge：□ 待定（uwuAOSP 同款，国内友好度中等）
 - 网盘：□ 待定（补链接 + SHA256 一并公示）
 
-发布检查单：重出 user 变体 → 相机/NFC/指纹/通话过一轮 → 本目录四份文档终审 → 渠道挂链 → 酷安/XDA 发帖。
+发布检查单（12-13 深夜更新）：把调试链的修复固化回源码树（音频 sku、sepolicy、`pixel_pitch` overlay、FD 回补、风扇 Settings 页、Aperture/MiuiCamera 取舍、可选 KernelSU）→ **重出二版整包**（user 变体）→ 快充问题定案 → 门禁止刷/通话/银行回归 → 本目录四份文档终审 → 渠道挂链 → 酷安/XDA 发帖。

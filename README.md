@@ -4,13 +4,16 @@ English: 待同步。
 
 这不是一份 ROM 介绍，是「我们从零把 LineageOS 24 在 K90 Ultra 上编出来并刷进手机」这件事的完整交代：源码身份、构建环境、踩过的坑、实际走通的刷机路径、产物哈希，以及现在还没通过的东西。
 
-## 五条最值得看的结论
+## 最值得看的结论
 
 1. **手机上现在跑的包**（`lineage-24.0-20261211-UNOFFICIAL-warsaw.zip`，4.1 GB，SHA-256 `7a1d1d00…`）可以用 lrqtech 公开的三件套源码 + 36 个平台补丁 100% 复现，不需要任何我们私有的源码改动。[A 实测 + B 可复现]
 2. **国行这台机器（固件 OS4.0.8.0.XHPCNXM）能跑基线为 OS4.0.0.15 的设备树**——目前只有一台机器、一次开机作证。[C 单次]
 3. **这台机器的 LineageOS Recovery 能起来、能进 sideload 页面，但 sideload 四次断开**；fastbootd 在原厂系统下也起不来。最终可用的安装路径是 bootloader fastboot 直刷 boot 链 + 整块 `super.img`（见 FLASHING.md）。[A 实测]
 4. **首刷经历了两个通宵、四层根因才点亮**（按发现顺序）：a) vbmeta 带 disable-flags 刷入会让 ABL 拒载整条链——全套无 flag 自签即可；b) `super` 曾被双重稀疏化（对已稀疏的 img 又套一层 img2simg），liblp 读不出逻辑分区，表现为反复重启；c) 启动失败若干次后 ABL 会把 slot a 标成不可引导，此后**任何**启动都报 Load Error——每次失败后必须先 `set_active a`；d) 早期那次卡 fastboot 循环则是 misc/metadata 状态残留。12-13 白天完成首次开机。[A 实测]
-5. **源码树里有未提交的工作区改动**（风扇服务重写、相机 Vega/FD 组件回补，约 1400 行），产生于 2026-12-13，**不在已装的 20261211 包里，也没编译过**。本仓库把它作为 WIP 补丁收在 `patches/20261213/`，不要与已装包混谈。[A 实测]
+5. **源码树里有未提交的工作区改动**（风扇服务重写、相机 Vega/FD 组件回补，约 1400 行），产生于 2026-12-13。**12-13 深夜这两个方向都已落地进手机**（相机以 P1 方案永久刷入、风扇以 Settings 内置页刷入），见 `patches/20261213/WIP-NOTE.md` 的更新段。改动仍不在 20261211 原始包里。[A 实测]
+6. **12-13 白天出现的「无限转圈」卡开机已定案修复**：`ro.boot.product.vendor.sku` 为空 → `libar-pal` 找错音频配置路径 → 音频 HAL 启动即崩 → audioserver 死 → system_server 的 AudioService 卡 65 秒 → Watchdog 反复杀 system_server。修复 = 该属性设为 `sun`（现在写死在调试 init_boot 里，尚待固化进设备树 bootconfig）。[A：strace 抓到 ENOENT 实证]
+7. **相机「无法连接到相机」已根治**：作者把小米 FD 链整条退役（删 `com.mi.node.fd.so`/libvega/模型），usecase 表仍挂 FD 节点 → 回退高通 CDK 节点协商失败 → 配置预览流时 SIGABRT 整个 camera provider。修复 = 把 stock ODM 的 6 项文件放回（super-p1 永久写入），重启稳定；BSG 谷歌相机移植版实测可拍。[A 实测]
+8. **发布集 `warsaw-v1-20261214` 已封备（12-14），设备状态与它逐字节一致**：干净内核 + KernelSU Next v3.4.2（导出符号 CRC 零变化，管理器图标此前"消失"系误判）、stock OS4.0.8 dtbo、风扇 Settings 页、相机 FD 修复、指纹 `pixel_pitch` 修复，45 文件哈希校验全过；发布走「只发源码+补丁、blob 用户自提取」口径（LEGAL-REVIEW 自查）。43 项验收 PASS 36 / FAIL 0。两个未结案坑均已定界：**快充**卡在 ADSP PD 固件 + TEE 设备证书（AP 侧全排除，换原厂内核/换 vendor 分区均无效）；**自动亮度**卡在屏下光感的厂商算法丢弃 display info（自动亮度暂关、手动顶）。[A 实测]
 
 ## 本文用词
 
@@ -29,6 +32,7 @@ English: 待同步。
 | 文件 | 内容 |
 | --- | --- |
 | `README.md` | 本文件 |
+| `STATUS.md` | 功能状态的大白话记录：我们加的增强 · 能用的 · 修好的 19 项（含哪些已焊进系统、哪些待固化） · 还不行的 |
 | `BUILD.md` | 从 snapshot.xml 复现整包（含环境要求与国内镜像坑） |
 | `FLASHING.md` | 实际走通的刷机路径与三次翻车记录 |
 | `LICENSE-NOTES.md` | 许可与署名：哪些代码什么证，哪些是小米专有二进制 |
@@ -45,7 +49,10 @@ English: 待同步。
 | 12-11 19:45 | 出包成功：`lineage-24.0-20261211-UNOFFICIAL-warsaw.zip`（全程含排障约 3h55m） |
 | 12-11 晚 | 首刷（7 镜像）失败卡 fastboot → 探明 misc/metadata 状态残留 → 回 HyperOS 救砖成功 → 21:48 增编 `super.img` |
 | 12-12 深夜 ~ 12-13 | 两个通宵排障：super 整块直刷 → ABL 拒载（disable-flags 元凶）→ 全套无 flag 自签链加载 OKAY → 循环重启（双重稀疏 super 元凶）→ 修正后暴露 slot 不可引导状态陷阱（`set_active a` 铁律）→ 12-13 白天**首次开机成功**，当晚 Wi-Fi 连网、SIM 识别验证通过 |
-| 12-13 | 树上出现未提交 WIP（风扇服务重写、相机组件回补）；本开源目录当晚整理生成（快照 22:10） |
+| 12-13 白天 | 重刷/清数据后出现「无限转圈」：查明 `format` ≠ `erase`（erase 只清标记，旧包数据导致 PMS 安装器崩溃假象）；adbd 免授权被 `/system_ext/etc/build.prop` 的 `ro.adb.secure=1` 顶掉（用 init_boot 的 force_debuggable 机制绕过）；晚间 strace 定位真卡点=音频 `vendor.sku` 属性为空（第 6 条结论），修复后冷启动 20 秒开机 |
+| 12-13 傍晚 | 相机崩溃定案（FD 链退役，第 7 条结论）；overlay 验证通过后以 super-p1 永久写入；BSG 谷歌相机装上可拍；43 项无人值守验收 PASS 36/FAIL 0 |
+| 12-13 晚 ~ 深夜 | 干净内核 + stock OS4.0.8 dtbo 刷入（快充排查 A/B）；KernelSU Next 集成（ABI 零变化）；风扇做成 Settings 内置页（六档/游戏加速/充电与夜间静音，super-p3）；锁屏指纹图标 `pixel_pitch` 缺失修复；Edge/应用宝安装。本开源目录当晚整理生成（快照 22:10） |
+| 12-14 凌晨 ~ 上午 | 指纹修复随 super-p3（`c4851dc2`）焊进系统；KSU 管理器图标系误判（实际正常）；**发布集 `warsaw-v1-20261214` 封备**（45 文件校验全过）+ 法务自查 LEGAL-REVIEW；两大坑收敛定界——快充：AP 侧（内核 config/模块/vendor/系统组件/dtbo）全部实测排除，门控=ADSP PD 固件 + TEE 设备证书；自动亮度：屏下光感的厂商算法分支拒收 display info（`display info won't handle`），自动亮度暂关、手动 120 顶；一夜 ABL 刷写卡死的物理恢复走通（长按电源 + recover-release.sh） |
 
 ## 1. 设备与来源
 
@@ -97,13 +104,25 @@ LineageOS 24 平台（Android 17, CP2A）           ← snapshot.xml 钉死 1241
 | 第三方能复现吗？ | 能：snapshot.xml + BUILD.md | B（我们本身就是从公开源复现的一方） |
 | 树上未提交改动在包里吗？ | 不在。改动 mtime 12-13 18:25–22:06，包产出 12-11 19:45 | A：stat 时间线 |
 
-## 6. 当前边界（还没通过的）
+## 6. 当前边界（12-13 深夜口径）
 
-- **已实测可用**：Wi-Fi 连接路由器并取得 DHCP 地址、SIM 识别（`gsm.sim.state=LOADED`）、系统声明指纹与 NFC（ese/uicc/hce）feature、常用 app 安装运行。[A：2026-12-13 真机 adb 核验]
-- 相机：基线包按作者设计剔除了 Vega/SenseTime 增强组件，出片与 HyperOS 有差距；12-13 的回补尝试未编译未验证。[A：边界确认；D：回补效果未知]
-- NFC 门禁刷卡 / 双卡 VoNR 通话 / 微信支付与银行人脸：未在国行实际场景逐项回归。[C 未测]
-- 稳定性：无 72 小时以上连续使用记录。[未测]
-- 更新链路：A/B OTA sideload 的可靠性存疑（参见第 4 节），下次大版本更新建议直接重走 super.img 路径。[D]
+**已实测可用**（43 项无人值守验收 PASS 36 / FAIL 0，另有 5 项需人工实际操作确认）[A：uptest RESULTS，2026-12-13 18:16–18:45]：
+
+- 冷启动 20 秒进系统、20 分钟稳定性采样零崩溃、SELinux Enforcing 零 denial
+- 相机：预览/前后切换/拍照/录像全部通过，谷歌相机（BSG MGC 9.8.102 V7）可用；FD 修复已永久写入 ROM
+- 蜂窝（联通 NR_SA 在服）、Wi-Fi、蓝牙、NFC（mState=on）、GPS 注册、87 传感器、红外节点
+- 风扇 Settings 页六档 + 自动曲线实测生效；**指纹与人脸已录入并实际解锁正常（12-14 机主实测）**；麦克风（录像带 AAC 音轨）
+- 应用安装正常（应用宝、Edge、京东/淘宝/支付宝等已装；系统无 GMS）
+
+**还没通过 / 没结案**：
+
+- **100W 原装快充**：PD 协商正常（`type=USB_PD`）但小米适配器认证 `pd_verifed=0`、`adapter_svid=0000`，实际 5V（充电头约 8W）。12-14 已排除：内核 config（逐行 diff 仅差 KUNIT/KSU/勘误）、原厂内核实测同败、vendor 分区换原厂无变化、vendor_dlkm 394 模块逐字节同、原厂 system 无小米认证组件可搬。**门控收敛到 ADSP PD 固件 + TEE 设备证书**（`batterysecret` 2–5ms 即放弃，ADSP 未发 Discover Identity），认证链逆向进行中。[A 排除项全实测；D ADSP/TEE 归因]
+- **自动亮度**：屏下光感 raw 通道正常、processed lux 通道冻结（280.5 或 0.0）；换原厂 vendor HAL 后 lux 数值合理但仍不随遮挡变。真机制：`citsensorservice`/`libsensor-boledalgo` 需把屏幕自发光分量从读数里减掉，其实测每次打 `display info won't handle` 丢弃输入、不做 lux 计算；非 SELinux、非配置缺失。当前自动亮度关闭、手动 120；算法分支逆向进行中。[A]
+- 设备树提交仍未整理：全部修复目前以**发布集镜像 + patches diff** 形态封存（重编可复现），但尚未形成干净的 upstream-style commit 序列。[A]
+- ~~KernelSU 管理器图标缺失~~：12-14 复查系误判，App 正常打开、图标在抽屉里；root 功能验收仍未做。[A]
+- 需人工回归：耳机/USB 音频、通话、无线充、门禁止刷、银行人脸与支付（指纹/人脸录入与解锁已实测正常，见上）。[C 未测]
+- 稳定性：无 72 小时以上连续使用记录；观察项 loadavg 持续 ~12（CPU 空闲，疑记账异常）。[未结]
+- 更新链路：sideload 仍不可靠（第 4 节），大版本更新建议重走 super.img；修复目前只在 a 槽。[D]
 
 ## 7. 产物清单
 

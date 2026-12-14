@@ -4,6 +4,15 @@
 
 **先说风险：** 生成这份快照时，产生这些改动的会话仍在活跃（`FanService.java` 最后 mtime 12-13 22:06，早于本快照仅 7 分钟）。这份 diff 可能是**中途状态**，不代表最终版本。要正式开源这些改动前，应回源树重新导出。
 
+## 12-13 深夜更新（A 实测）
+
+这份快照不是终态，两个方向在快照之后都已**实现并刷进手机**：
+
+- **相机回补**：最终采用的是「放回 stock ODM 6 项」方案（`com.mi.node.fd.so`、`libvega_common*.so`、`facefocus_models/` 3 模型 + stock 版 `chiusecaseselector.so` + `camxoverridesettings.txt` 的 `FDEnableAttribute=2`），经 super-p1 永久写入，重启后相机预览/拍照/录像全过，谷歌相机 BSG 移植版实测可拍。本目录 blobs 清单与此一致。
+- **风扇**：终态**不是独立 App**，而是 Settings 内置「散热风扇」页（六档 + 游戏自动加速 + 充电/夜间静音 + 运行状态显示，system uid 直写 sysfs、不需要 root），经 super-p3 刷入并实测；自动曲线 12-13 深夜改为「<40°C 停转，≥40°C 从 1 档起，45/52/60°C 升 2/3/4 档」。
+- **`libvega_common_ecd.so` 重复的疑点解除**：与 stock 对比确认原厂就是两个逐字节相同的文件，不是复制错误（下方"已知可疑点"段按此作废）。
+- 本快照**未包含**的后续修复：音频 `ro.boot.product.vendor.sku=sun`、SystemUI overlay `pixel_pitch=56.8`（锁屏指纹图标）、`/sys/devices/virtual/thermal` 读取 + sepolicy、KernelSU 内核集成。这些以设备树 diff 另行导出后再收进来。
+
 ## 与已装包的关系
 
 已装机的是 2026-12-11 19:45 的包；这些改动全部晚于它，**没有进过任何编译产物**。别把它们当成手机上的功能。
@@ -26,7 +35,7 @@ vendor 树（5 文件，+134/−9，`vendor-working.diff`）：
 
 `libvega_common.so`、`libvega_common_ecd.so`（各 23 MB）、`com.mi.node.fd.so`（964 KB）、`facefocus_models/`（4.8 MB，3 个 Vega 人脸模型）。路径为 vendor 树内 `proprietary/` 相对路径；应用时先按 `proprietary-files.txt` diff 核对清单。
 
-**已知可疑点（A 实测）**：`libvega_common_ecd.so` 与 `libvega_common.so` 哈希完全相同（`e26e9387…`），是逐字节副本。原厂固件里这两个库大概率内容不同——这更像 WIP 阶段复制错了文件，不是最终态。用这批 blob 前先从 HyperOS 固件重新提取核对。
+~~已知可疑点~~（12-13 深夜已解除，A 实测）：`libvega_common_ecd.so` 与 `libvega_common.so` 哈希完全相同（`e26e9387…）——与 OS4.0.8 stock 对照后确认**原厂本来就是两个逐字节相同的文件**，不是复制错误。
 
 ## 怎么用
 
