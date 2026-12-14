@@ -4,8 +4,9 @@
 architecture: arm64
 battery: {capacity: 8550, removable: false, tech: 'Li-Po'}
 # (机测) health HAL Design capacity 8550000 µAh，与官网 8550mAh 一致
-before_install: {instructions: 'needs_specific_android_fw', ships_fw: true, version: '16'}
-# TODO：stock HyperOS OS4.0.8/OS4.0.0.15 的 Android 基线号待核（我们设备固件 0.8，上游树基线 0.15）
+before_install: {instructions: 'needs_specific_android_fw', ships_fw: true, version: '15'}
+# 证据：stock vendor build.prop fingerprint = Xiaomi/mivendor/mivendor:15/AQ3A.250226.002/OS4.0.5.1.XHPCN
+# （Android 15 / AQ3A 基线）；我们设备是 OS4.0.8 同代 vendor，未单独拆 0.8 的 build.prop
 before_recovery_install: {instructions: 'boot_stack', partitions: [boot, init_boot, dtbo, vendor_boot, pvmfw, vbmeta, vbmeta_system]}
 # 本机特性：bootloader fastboot 直刷全套 boot 链；vbmeta 不能带 disable-flags（详见 FLASHING.md 十条铁律）
 bluetooth: {profiles: [A2DP, aptX HD, LDAC], spec: '5.4'}
@@ -25,7 +26,8 @@ gpu: Qualcomm Adreno 830
 image: warsaw.png # TODO 设备渲染图/实拍图
 install_method: fastboot_xiaomi
 is_ab_device: true
-kernel: {repo: android_kernel_xiaomi_warsaw, version: '6.1'} # TODO GKI 版本按内核仓核准
+kernel: {repo: android_kernel_xiaomi_warsaw, version: '6.6'}
+# (机测) uname -r = 6.6.118-android15-8-g134cd5061013-dirty-4k（GKI 6.6 系）
 maintainers: [TODO-lineageos-account] # 提 PR 时需 LineageOS Gerrit/GitHub 署名账号
 models: [M332BF]
 name: REDMI K90 Ultra

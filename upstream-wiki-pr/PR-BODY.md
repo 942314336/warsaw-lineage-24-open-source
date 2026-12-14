@@ -31,7 +31,8 @@
 
 1. ~~TODO 字段~~ 已核：摄像头（50MP 主摄 f/1.68 OIS + 8MP 超广角 + 20MP 前摄）、6.83″ AMOLED、2026-06-30、Wi-Fi 7（802.11be 2x2 MIMO）、蓝牙 5.4、12/16GB LPDDR5X、256/512GB UFS 4.1、162.91×77.93×8.18mm/227g、IP66/68/69（来源：太平洋电脑网详细参数表 + IT之家发布文，两源一致）
 2. `maintainers:` 换成 LineageOS 侧有效账号（需要 LineageOS Gerrit + 签名 CLA；建议先把 lrqtech 拉进来——树是他的，官方收录一般要他点头）
-3. 补 `images/warsaw.png`（官方渲染图或干净实拍）
+3. ~~固件基线~~ 已核：stock vendor fingerprint `Xiaomi/mivendor/mivendor:15/AQ3A.250226.002/OS4.0.5.1.XHPCN` → `before_install.version: '15'`；~~内核~~ 已核：GKI 6.6（机测 uname `6.6.118-android15-8`）
+4. `images/warsaw.png` 需要无文字官方渲染图（新闻稿图都带营销文案，见 `images/warsaw_ref_back.jpg` 参考）——从小米新闻资料包取或实拍正反面后按 wiki 规格裁切
 4. 现实预期：wiki 收录跟随官方设备树（LineageOS GitHub org 收录 + 官方 build 上线）走；在 lrqtech 同意并入驻前，这个 PR 可以先开 draft，或在 PR 里注明 "unofficial port, entry prepared ahead of official support"——大概率 maintainer 会让等官方 merge，别当拒绝
 
 ## 顺手可做的上游联动
