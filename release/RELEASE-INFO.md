@@ -42,6 +42,6 @@
 - **仓库地址（已定）**：https://github.com/942314336/warsaw-lineage-24-open-source
 - GitHub Releases（主渠道）：**已挂链** https://github.com/942314336/warsaw-lineage-24-open-source/releases/tag/warsaw-v1-20261214 —— 只发源码+补丁（img 里混着私有驱动，刷机的人本来就自取原厂）：`warsaw-v1-20261214-source.tar.gz`（34.9 MB，SHA-256 `bf9061a91f5e77779103a7f3bc7968105a2c2301111f82c272ca4c54c16d45d4`）+ 封存集 MANIFEST（45 文件全量哈希，img 不上传、供本机备份对账）+ 发放办法备忘。可刷二进制整包等国内下载方案定了再挂（zip 4.1 GB 国内直下慢）。
 - SourceForge：□ 待定（uwuAOSP 同款，国内友好度中等）
-- 网盘：□ 待定（若发二进制包：补链接 + SHA256 一并公示）
+- 网盘：**进行中**——可刷整包二版已打包好（2026-12-15）：`warsaw-v2-20261215-flashable.zip`（内含 8 件可刷镜像 + recovery + FLASHING.md + 先看我在.txt + SHA256SUMS.txt），包与 zip 的全量哈希在 Windows `draft-03ee223e-…/rom-prep/warsaw/release/warsaw-v2-20261215-flashable*/`。上传网盘后把链接 + zip SHA-256 一并公示（酷安/B站帖子里同步 announce）。
 
-发布检查单（12-14 下午更新）：把调试链的修复固化回源码树（音频 sku、sepolicy、`pixel_pitch` overlay、FD 回补、风扇 Settings 页、Aperture/MiuiCamera 取舍、可选 KernelSU、**自动亮度 CWB 开关（已在设备树未提交段，重出时一并提交）**）→ **重出二版整包**（user 变体）→ 快充两个对照实验收口（p5 对照刷一次；E 盘回来跑全 stock 对照，实测 MIUI 下 `verified`）→ 门禁止刷/通话/银行回归 → 本目录四份文档终审 → 渠道挂链 → 酷安/XDA 发帖。
+发布检查单（12-15 更新）：把调试链的修复固化回源码树（音频 sku、sepolicy、`pixel_pitch` overlay、FD 回补、风扇 Settings 页、Aperture/MiuiCamera 取舍、可选 KernelSU、**自动亮度 CWB 开关（已在设备树未提交段，重出时一并提交）**）→ **重出二版整包**（12-15 已完成可刷版：v2 = v1 boot 链 + 含 CWB 开关的新 super/vbmeta，逐文件哈希对过真机在刷的那两个；设备树 +1 行 sensors.mk 仍未提交，随树一起入库时同步源码快照）→ 快充两个对照实验收口（p5 对照刷一次；E 盘回来跑全 stock 对照，实测 MIUI 下 `verified`）→ 门禁止刷/通话/银行回归 → 本目录四份文档终审 → 渠道挂链 → 酷安/XDA 发帖。
