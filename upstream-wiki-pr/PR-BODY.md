@@ -23,13 +23,13 @@
 > - use `format` (not `erase`) for userdata/metadata;
 > - recovery sideload is unreliable — updates go through full image reflash.
 >
-> A few spec fields (`cameras` MP values, screen size, dimensions, release date, Wi-Fi/BT wording) are marked TODO pending the official spec page; everything else was read from the device itself. The device has an active cooling fan (no standard vocabulary term; noted here rather than in `peripherals`).
+> Spec fields were cross-checked against the CN spec database (PConline product 2860531) and the launch-day press coverage; biometrics/charging/screen numbers match the device itself (design capacity 8550 mAh, 1280x2772 @ 165 Hz read live). Remaining TODOs: required stock firmware baseline, device image asset, GKI kernel version string. The device has an active cooling fan (no standard vocabulary term; noted here rather than in `peripherals`).
 >
 > Happy to iterate on field formatting to match review conventions.
 
 ## 提 PR 前要办的事
 
-1. TODO 字段按小米官网参数页核准（摄像头像素、屏幕尺寸、发布日期、蓝牙/Wi-Fi 表述、RAM/存储档位）
+1. ~~TODO 字段~~ 已核：摄像头（50MP 主摄 f/1.68 OIS + 8MP 超广角 + 20MP 前摄）、6.83″ AMOLED、2026-06-30、Wi-Fi 7（802.11be 2x2 MIMO）、蓝牙 5.4、12/16GB LPDDR5X、256/512GB UFS 4.1、162.91×77.93×8.18mm/227g、IP66/68/69（来源：太平洋电脑网详细参数表 + IT之家发布文，两源一致）
 2. `maintainers:` 换成 LineageOS 侧有效账号（需要 LineageOS Gerrit + 签名 CLA；建议先把 lrqtech 拉进来——树是他的，官方收录一般要他点头）
 3. 补 `images/warsaw.png`（官方渲染图或干净实拍）
 4. 现实预期：wiki 收录跟随官方设备树（LineageOS GitHub org 收录 + 官方 build 上线）走；在 lrqtech 同意并入驻前，这个 PR 可以先开 draft，或在 PR 里注明 "unofficial port, entry prepared ahead of official support"——大概率 maintainer 会让等官方 merge，别当拒绝

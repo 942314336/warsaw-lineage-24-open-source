@@ -1,25 +1,26 @@
 # 红米 K90 Ultra (warsaw) — 仿 lineage_wiki/_data/devices/thor.yml 字段格式
-# 标注 TODO 的字段需要在正式提 PR 前按官网参数页核准；其余均来自真机实测
+# 数据来源：标 (机测) 的来自真机；其余来自太平洋电脑网详细参数表（product.pconline.com.cn/mobile/redmi/2860531）
+# 与 IT之家 6-30 发布文（ithome.com/0/970/727.htm），两者与官网口径一致
 architecture: arm64
 battery: {capacity: 8550, removable: false, tech: 'Li-Po'}
-# 官网口径 8550mAh；真机 health HAL Design capacity = 8550000 µAh（A 实测）
+# (机测) health HAL Design capacity 8550000 µAh，与官网 8550mAh 一致
 before_install: {instructions: 'needs_specific_android_fw', ships_fw: true, version: '16'}
-# TODO：stock HyperOS OS4.0.8/OS4.0.0.15 对应的 Android 基线号待核（我们的设备固件 0.8，树基线 0.15）
+# TODO：stock HyperOS OS4.0.8/OS4.0.0.15 的 Android 基线号待核（我们设备固件 0.8，上游树基线 0.15）
 before_recovery_install: {instructions: 'boot_stack', partitions: [boot, init_boot, dtbo, vendor_boot, pvmfw, vbmeta, vbmeta_system]}
-# 本机特性：bootloader fastboot 直刷全套 boot 链，vbmeta 不能带 disable-flags（见我们 FLASHING.md 十条铁律）
-bluetooth: {profiles: [A2DP, aptX HD, LDAC], spec: '5.4'} # TODO 版本与编解码按官网核准
+# 本机特性：bootloader fastboot 直刷全套 boot 链；vbmeta 不能带 disable-flags（详见 FLASHING.md 十条铁律）
+bluetooth: {profiles: [A2DP, aptX HD, LDAC], spec: '5.4'}
 cameras:
-  - {flash: 'LED', info: 'TODO MP (wide)'}
-  - {flash: 'LED', info: 'TODO MP (ultra-wide)'}
-  - {flash: None, info: 'TODO MP (front)'}
-# 真机 media.camera 报告 7 个 HAL 设备（含逻辑头），像素数按官网补
+  - {flash: 'LED', info: '50 MP (wide, f/1.68, OIS)'}
+  - {flash: 'LED', info: '8 MP (ultra-wide, f/2.2)'}
+  - {flash: None, info: '20 MP (front)'}
+# (机测) media.camera 报告 7 个 HAL 设备（含逻辑头），物理镜头为上述两枚+前置
 codename: warsaw
 cpu: Oryon
 cpu_cores: '8'
 cpu_freq: 2 x 4.32 GHz + 6 x 3.53 GHz
 current_branch: 24.0
-dimensions: {depth: TODO, height: TODO, width: TODO}
-download_boot: With the device powered off, hold <kbd>Volume Down</kbd> + <kbd>Power</kbd>. The device boots into fastboot (ABL). Note: on this device fastbootd is not reachable; all flashing happens in bootloader fastboot.
+dimensions: {depth: 8.18, height: 162.91, width: 77.93}
+download_boot: With the device powered off, hold <kbd>Volume Down</kbd> + <kbd>Power</kbd>. The device boots into fastboot (ABL). Note: fastbootd is not reachable on this device; all flashing happens in bootloader fastboot.
 gpu: Qualcomm Adreno 830
 image: warsaw.png # TODO 设备渲染图/实拍图
 install_method: fastboot_xiaomi
@@ -28,21 +29,21 @@ kernel: {repo: android_kernel_xiaomi_warsaw, version: '6.1'} # TODO GKI 版本�
 maintainers: [TODO-lineageos-account] # 提 PR 时需 LineageOS Gerrit/GitHub 署名账号
 models: [M332BF]
 name: REDMI K90 Ultra
-network: [2G GSM, 3G UMTS, 4G LTE, 5G NR] # 真机 NR_SA 在服实测（联通），双卡
+network: [2G GSM, 3G UMTS, 4G LTE, 5G NR] # (机测) 联通 NR_SA 在服；双 nano-SIM 全网通
 peripherals: [A-GPS, Accelerometer, Compass, Dual SIM, Dual-frequency GNSS, Fingerprint reader, BeiDou, Galileo, GLONASS, GPS, NavIC, QZSS, Gyroscope, IR blaster, Light sensor, NFC, Stereo speakers, USB OTG]
-# 指纹为屏下（参数页标 3D 超声波，TODO 核）；环境光为屏下方案（实测）；本机还有机身散热风扇（wiki 词表无此项，写在 PR 说明里）
-ram: 12/16 GB LPDDR5X # TODO 按官网核准
-recovery_boot: With the device powered off, hold <kbd>Volume Up</kbd> + <kbd>Power</kbd> until the MI logo appears. Note: on LineageOS the recovery sideload is unreliable on this device — see install instructions.
+# 指纹：屏下 3D 超声波（参数表面部识别另计）；环境光为屏下方案 (机测)；机身散热风扇 wiki 词表无此项，写在 PR 说明
+ram: 12/16 GB LPDDR5X
+recovery_boot: With the device powered off, hold <kbd>Volume Up</kbd> + <kbd>Power</kbd> until the MI logo appears. Note: recovery sideload is unreliable on this device — updates go through full image reflash.
 recovery_partition_name: recovery
 recovery_reboot: fastboot_reboot
-release: 2026-06-30 # TODO 发布日期按官网核准
-screen: {refresh_rate: 165, resolution: '1280x2772', size: TODO, technology: 'AMOLED'}
-# 165Hz 与 1280x2772 为真机实测（A）；英寸数按官网补
+release: 2026-06-30
+screen: {refresh_rate: 165, resolution: '1280x2772', size: 6.83, technology: 'AMOLED'}
+# (机测) 1280x2772 与 165Hz 为真机实测；6.83 英寸/AMOLED/3500nits 峰值来自参数表
 soc: Qualcomm SM8750 Snapdragon 8 Elite
-storage: 256/512 GB UFS 4.1 # TODO 容量档与 UFS 版本按官网核准
+storage: 256/512 GB UFS 4.1
 tree: android_device_xiaomi_warsaw
 type: phone
 vendor: Xiaomi
 vendor_short: xiaomi
 versions: [24.0]
-wifi: 802.11 a/b/g/n/ac/ax/be # TODO Wi-Fi 7 表述按官网核准
+wifi: 802.11 a/b/g/n/ac/ax/be
